@@ -34,8 +34,11 @@ jobs:
         with:
           path: out
 
+  # Enable by setting the repository variable DEPLOY_PAGES=true once GitHub Pages
+  # is available (public repo, or a paid plan for private repos).
   deploy:
     needs: build
+    if: vars.DEPLOY_PAGES == 'true'
     runs-on: ubuntu-latest
     environment:
       name: github-pages

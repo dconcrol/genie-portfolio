@@ -69,11 +69,14 @@ NEXT_PUBLIC_BASE_PATH=/genie-portfolio npm run build
 
 ### GitHub Pages (configured)
 
-`.github/workflows/deploy.yml` builds and deploys on every push to `main`. The base path is set to the repository
-name automatically.
+`.github/workflows/deploy.yml` lints and builds on every push to `main`. The base path is set to the repository name
+automatically. Deployment is switched off until Pages is available. GitHub Free only offers Pages for **public**
+repositories.
 
-1. In the repository, open **Settings → Pages** and set **Source** to **GitHub Actions** (one-time).
-2. Push to `main`. The site is published at `https://<user>.github.io/<repo>/`.
+1. Make the repository public, or use a plan that supports Pages for private repositories.
+2. Open **Settings → Pages** and set **Source** to **GitHub Actions** (one-time).
+3. Open **Settings → Secrets and variables → Actions → Variables** and add `DEPLOY_PAGES` = `true`.
+4. Push to `main`. The site is published at `https://<user>.github.io/<repo>/`.
 
 If you use a custom domain or rename the repo, update `site.url` in `profile.ts`.
 
