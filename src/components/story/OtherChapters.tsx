@@ -117,7 +117,10 @@ export function ResearchChapter() {
                       {r.title} <span aria-hidden className="text-signal">↗</span>
                       <span className="sr-only"> (opens in a new tab)</span>
                     </span>
-                    <span className="text-paper-dim md:col-span-5">{r.about}</span>
+                    <span className="text-paper-dim md:col-span-5">
+                      {r.about}
+                      <span className="mt-1 block font-mono text-xs text-muted">{r.venue}</span>
+                    </span>
                   </a>
                 </li>
               ))}
@@ -138,6 +141,7 @@ export function ResearchChapter() {
                 <span className="mt-2 block font-mono text-xs text-paper-dim">
                   {p.id} ↗<span className="sr-only"> (opens in a new tab)</span>
                 </span>
+                {p.note && <span className="mt-1 block text-xs text-paper-dim">{p.note}</span>}
               </a>
             </Tile>
           ))}

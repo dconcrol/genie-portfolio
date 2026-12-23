@@ -69,7 +69,7 @@ export const projects: Project[] = [
         "Together they let engineers reuse training components across experiments instead of rebuilding them.",
       ],
     },
-    sources: [{ label: "AXLearn: modular large-model training on heterogeneous infrastructure (Apple ML Research)", href: "https://machinelearning.apple.com/research/axlearn" }],
+    sources: [{ label: "AXLearn: modular large model training on heterogeneous infrastructure (Apple ML Research)", href: "https://machinelearning.apple.com/research/axlearn" }],
     sourceNote: "The AXLearn paper gives framework context. It does not establish the internal metric.",
   },
   {
@@ -155,7 +155,7 @@ export const projects: Project[] = [
         "Generation speed and start-up delay are different measures. A system can generate many times faster than real time and still need time to produce its first audio, so the two should be reported separately.",
       ],
     },
-    sources: [{ label: "Memory-efficient audio synthesis with diffusion Transformers (Apple ML Research)", href: "https://machinelearning.apple.com/research/audio-synthesis-diffusion-transformers" }],
+    sources: [{ label: "Memory-efficient audio synthesis with decoupled temporal-depth diffusion Transformers (Apple ML Research)", href: "https://machinelearning.apple.com/research/audio-synthesis-diffusion-transformers" }],
     sourceNote: "",
   },
 ];
@@ -185,27 +185,27 @@ export const roles: Role[] = [
   { org: "Academia Sinica", title: "Research Assistant", dates: "September 2008 – June 2009", start: 2008.67, end: 2009.42 },
 ];
 
-export type ResearchItem = { title: string; href: string; group: string; about: string };
+export type ResearchItem = { title: string; href: string; group: string; about: string; venue: string };
 
 export const research: ResearchItem[] = [
-  { group: "Streaming speech recognition", title: "Monotonic Chunkwise Attention", href: "https://research.google/pubs/monotonic-chunkwise-attention/", about: "Attention that can run online, for streaming sequence-to-sequence models." },
-  { group: "Streaming speech recognition", title: "State-of-the-art speech recognition with sequence-to-sequence models", href: "https://research.google/pubs/state-of-the-art-speech-recognition-with-sequence-to-sequence-models/", about: "Improvements that brought attention-based models to production-level recognition quality." },
-  { group: "Streaming speech recognition", title: "Learning hard alignments with variational inference", href: "https://research.google/pubs/learning-hard-alignments-with-variational-inference/", about: "Training discrete, hard attention alignments with variational methods." },
-  { group: "Streaming speech recognition", title: "Improving the performance of online neural transducer models", href: "https://research.google/pubs/improving-the-performance-of-online-neural-transducer-models/", about: "Closing the gap between online and full-sequence models." },
-  { group: "Streaming speech recognition", title: "Bridging the gap between streaming and non-streaming ASR through distillation of an ensemble", href: "https://research.google/pubs/bridging-the-gap-between-streaming-and-non-streaming-automatic-speechrecognition-systems-through-distillation-of-an-ensemble-of-models/", about: "Distilling non-streaming teachers into a streaming student." },
-  { group: "Streaming speech recognition", title: "Dual-mode ASR: unify and improve streaming ASR with full-context modeling", href: "https://research.google/pubs/dual-mode-asr-unify-and-improve-streaming-asr-with-full-context-modeling/", about: "One model that serves both streaming and full-context recognition." },
-  { group: "Applied speech", title: "Understanding medical conversations", href: "https://www.research.google/blog/understanding-medical-conversations/", about: "Speech recognition for doctor–patient conversations (Google Research blog)." },
-  { group: "Speech and audio at Apple", title: "Streaming encoder compression via latent-space distillation", href: "https://machinelearning.apple.com/research/latent-space-distillation", about: "Compressing streaming speech encoders by distilling in latent space." },
-  { group: "Speech and audio at Apple", title: "Talking Turns: evaluating turn-taking", href: "https://machinelearning.apple.com/research/talking-turns", about: "Evaluating turn-taking behaviour in spoken dialogue systems." },
-  { group: "Speech and audio at Apple", title: "SpeLangy: data-centric lessons for speech-language pretraining", href: "https://machinelearning.apple.com/research/data-centric-lessons", about: "How data choices shape speech-language pretraining." },
-  { group: "Virtual humans", title: "How to Train Your Avatar: a data-driven approach to gesture generation", href: "https://www.khoury.northeastern.edu/~marsella/publications/pdf/ChengIVA11.pdf", about: "Learning gesture generation for virtual characters from data (PDF)." },
+  { group: "Streaming speech recognition", title: "Monotonic Chunkwise Attention", href: "https://research.google/pubs/monotonic-chunkwise-attention/", about: "Attention that can run online, for streaming sequence-to-sequence models.", venue: "ICLR 2018" },
+  { group: "Streaming speech recognition", title: "State-of-the-art speech recognition with sequence-to-sequence models", href: "https://research.google/pubs/state-of-the-art-speech-recognition-with-sequence-to-sequence-models/", about: "Improvements that brought attention-based models to production-level recognition quality.", venue: "ICASSP 2018" },
+  { group: "Streaming speech recognition", title: "Learning hard alignments with variational inference", href: "https://research.google/pubs/learning-hard-alignments-with-variational-inference/", about: "Training discrete, hard attention alignments with variational methods.", venue: "ICASSP 2017" },
+  { group: "Streaming speech recognition", title: "Improving the performance of online neural transducer models", href: "https://research.google/pubs/improving-the-performance-of-online-neural-transducer-models/", about: "Closing the gap between online and full-sequence models.", venue: "ICASSP 2018" },
+  { group: "Streaming speech recognition", title: "Bridging the gap between streaming and non-streaming ASR through distillation of an ensemble", href: "https://research.google/pubs/bridging-the-gap-between-streaming-and-non-streaming-automatic-speechrecognition-systems-through-distillation-of-an-ensemble-of-models/", about: "Distilling non-streaming teachers into a streaming student.", venue: "Interspeech 2021" },
+  { group: "Streaming speech recognition", title: "Dual-mode ASR: unify and improve streaming ASR with full-context modeling", href: "https://research.google/pubs/dual-mode-asr-unify-and-improve-streaming-asr-with-full-context-modeling/", about: "One model that serves both streaming and full-context recognition.", venue: "ICLR 2021" },
+  { group: "Applied speech", title: "Understanding medical conversations", href: "https://www.research.google/blog/understanding-medical-conversations/", about: "Speech recognition for doctor–patient conversations.", venue: "Google Research blog, 2017" },
+  { group: "Speech and audio at Apple", title: "Compressing streaming neural audio encoders via latent-space distillation", href: "https://machinelearning.apple.com/research/latent-space-distillation", about: "Making streaming audio encoders smaller by distilling in latent space.", venue: "Apple ML Research, 2026" },
+  { group: "Speech and audio at Apple", title: "Talking Turns: benchmarking audio foundation models on turn-taking dynamics", href: "https://machinelearning.apple.com/research/talking-turns", about: "A benchmark for how audio foundation models handle turn-taking in conversation.", venue: "ICLR 2025" },
+  { group: "Speech and audio at Apple", title: "Data-centric lessons to improve speech-language pretraining", href: "https://machinelearning.apple.com/research/data-centric-lessons", about: "How data choices shape speech-language pretraining (SpeLangy).", venue: "Apple ML Research, 2025" },
+  { group: "Virtual humans", title: "How to Train Your Avatar: a data-driven approach to gesture generation", href: "https://www.khoury.northeastern.edu/~marsella/publications/pdf/ChengIVA11.pdf", about: "Learning gesture generation for virtual characters from data (PDF).", venue: "IVA 2011" },
 ];
 
-export type Invention = { title: string; id: string; kind: "Granted patent" | "Patent application"; href: string };
+export type Invention = { title: string; id: string; kind: "Granted patent" | "Patent application"; href: string; note?: string };
 
 export const inventions: Invention[] = [
   { title: "Enhanced attention mechanisms", id: "US11210475B2", kind: "Granted patent", href: "https://patents.google.com/patent/US11210475B2" },
-  { title: "Online sequence generation", id: "US20200151544A1", kind: "Patent application", href: "https://patents.google.com/patent/US20200151544A1/en" },
+  { title: "Recurrent neural networks for online sequence generation", id: "US20200151544A1", kind: "Patent application", href: "https://patents.google.com/patent/US20200151544A1/en", note: "Later granted as US11625572B2" },
   { title: "Two-pass end-to-end speech recognition", id: "AU2020288565B2", kind: "Granted patent", href: "https://patents.google.com/patent/AU2020288565B2/en" },
 ];
 
