@@ -1,5 +1,6 @@
 import type { Featured } from "@/content/profile";
 import { Diagram } from "./Diagrams";
+import { Reveal, RiseText } from "./Motion";
 
 export function ExternalLink({ href, children, className = "link" }: { href: string; children: React.ReactNode; className?: string }) {
   return (
@@ -13,54 +14,73 @@ export function ExternalLink({ href, children, className = "link" }: { href: str
 export function FeaturedProject({ project, index }: { project: Featured; index?: number }) {
   const p = project;
   return (
-    <article id={p.id} aria-labelledby={`${p.id}-title`} className="scroll-mt-24 rounded-2xl border border-line bg-card p-6 md:p-8">
-      <div className="grid gap-8 lg:grid-cols-[1fr_1.15fr] lg:gap-10">
+    <article id={p.id} aria-labelledby={`${p.id}-title`} className="scroll-mt-24 border-t-2 border-ink pt-8 md:pt-10">
+      <div className="flex items-start justify-between gap-6">
         <div className="min-w-0">
           <p className="eyebrow">
-            {index !== undefined && <span className="text-teal">{String(index + 1).padStart(2, "0")} · </span>}
+            {index !== undefined && <span className="font-semibold text-accent">Project {String(index + 1).padStart(2, "0")} · </span>}
             {p.org}
           </p>
-          <h3 id={`${p.id}-title`} className="display mt-2 text-2xl md:text-[1.75rem]">
-            {p.title}
+          <h3 id={`${p.id}-title`} className="mega mt-3 max-w-4xl text-4xl md:text-6xl">
+            <RiseText text={p.title} />
           </h3>
-          <p className="mt-4 border-l-2 border-teal pl-4 text-lg italic text-ink-2">{p.question}</p>
-          <p className="mt-4 leading-relaxed text-ink-2">{p.contribution}</p>
-
-          <div className="mt-5 rounded-xl bg-teal-soft p-4">
-            <p className="eyebrow text-teal-dark">{p.result.label}</p>
-            <p className="mt-1 flex flex-wrap items-baseline gap-x-3">
-              {p.result.value && <span className="display text-3xl text-teal-dark">{p.result.value}</span>}
-              <span className="text-ink">{p.result.text}</span>
-            </p>
-            {p.result.note && <p className="mt-2 text-sm text-ink-2">{p.result.note}</p>}
-          </div>
         </div>
-
-        <figure className="min-w-0 self-start rounded-xl border border-line bg-paper p-4">
-          <Diagram kind={p.diagram} />
-          <figcaption className="mt-3 text-sm text-muted">{p.diagramNote}</figcaption>
-        </figure>
+        {index !== undefined && (
+          <span aria-hidden className="mega outline-text hidden shrink-0 text-8xl md:block lg:text-9xl">
+            {String(index + 1).padStart(2, "0")}
+          </span>
+        )}
       </div>
 
-      <details className="group mt-6 border-t border-line pt-4">
-        <summary className="inline-flex cursor-pointer items-center gap-2 rounded font-medium text-teal hover:text-teal-dark">
-          <span className="chev inline-block transition-transform" aria-hidden>
-            ›
+      <Reveal>
+        <p className="mt-6 flex max-w-3xl gap-3 text-xl font-medium md:text-2xl">
+          <span className="font-mono text-accent" aria-hidden>
+            Q.
           </span>
-          More on how it works
+          <span>{p.question}</span>
+        </p>
+      </Reveal>
+
+      <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_1.2fr] lg:gap-14">
+        <Reveal className="min-w-0">
+          <p className="eyebrow">What I did</p>
+          <p className="mt-3 text-lg leading-relaxed text-ink-2">{p.contribution}</p>
+
+          <div className="mt-8 border-t border-line pt-6">
+            <p className="eyebrow">{p.result.label}</p>
+            {p.result.value && <p className="mega mt-2 text-6xl text-accent md:text-7xl">{p.result.value}</p>}
+            <p className="mt-3 text-lg font-medium">{p.result.text}</p>
+            {p.result.note && <p className="mt-2 text-sm text-muted">{p.result.note}</p>}
+          </div>
+        </Reveal>
+
+        <Reveal delay={0.1} className="min-w-0">
+          <figure className="rounded-2xl bg-card p-5 md:p-7">
+            <Diagram kind={p.diagram} />
+            <figcaption className="mt-4 border-t border-line pt-3 text-sm text-muted">{p.diagramNote}</figcaption>
+          </figure>
+        </Reveal>
+      </div>
+
+      <details className="group mt-10 border-y border-line">
+        <summary className="flex items-center justify-between gap-4 py-5 text-lg font-semibold transition-colors hover:text-accent">
+          How it works, tools & sources
+          <span className="chev inline-block text-3xl font-light leading-none transition-transform duration-300" aria-hidden>
+            +
+          </span>
         </summary>
-        <div className="mt-4 grid gap-6 md:grid-cols-[1.4fr_1fr]">
-          <div className="space-y-3 leading-relaxed text-ink-2">
+        <div className="grid gap-8 pb-8 md:grid-cols-[1.4fr_1fr]">
+          <div className="space-y-4 text-lg leading-relaxed text-ink-2">
             {p.details.map((d) => (
               <p key={d}>{d}</p>
             ))}
           </div>
-          <div className="space-y-4 text-sm">
+          <div className="space-y-6">
             <div>
               <p className="eyebrow">Tools</p>
-              <ul className="mt-2 flex flex-wrap gap-1.5">
+              <ul className="mt-3 flex flex-wrap gap-2">
                 {p.stack.map((s) => (
-                  <li key={s} className="rounded-full border border-line px-2.5 py-0.5 text-ink-2">
+                  <li key={s} className="rounded-full border-2 border-ink px-3 py-0.5 text-sm font-medium">
                     {s}
                   </li>
                 ))}
@@ -68,11 +88,11 @@ export function FeaturedProject({ project, index }: { project: Featured; index?:
             </div>
             <div>
               <p className="eyebrow">Sources</p>
-              <ul className="mt-2 space-y-2">
+              <ul className="mt-3 space-y-3">
                 {p.sources.map((s) => (
                   <li key={s.href}>
                     <ExternalLink href={s.href}>{s.label}</ExternalLink>
-                    {s.note && <span className="text-muted"> · {s.note}</span>}
+                    {s.note && <span className="text-sm text-muted"> · {s.note}</span>}
                   </li>
                 ))}
               </ul>

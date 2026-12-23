@@ -1,18 +1,18 @@
 @import "tailwindcss";
 
 @theme {
-  --color-paper: #faf7f2;
-  --color-card: #fffdf9;
-  --color-ink: #0f1b2d;
-  --color-ink-2: #33415c;
-  --color-muted: #5b6678;
-  --color-line: #e4ddd1;
-  --color-teal: #0f766e;
-  --color-teal-dark: #115e59;
-  --color-teal-soft: #e5f1ee;
+  --color-paper: #ffffff;
+  --color-card: #f4f4f2;
+  --color-ink: #0a0a0a;
+  --color-ink-2: #3b3b3b;
+  --color-muted: #6b6b6b;
+  --color-line: #e5e5e3;
+  --color-accent: #2b3bff;
+  --color-accent-dark: #1b25c4;
+  --color-accent-soft: #eceeff;
 
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --font-sans: var(--font-geist), system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -32,52 +32,60 @@ html {
 
 body {
   font-family: var(--font-sans);
-  line-height: 1.6;
+  line-height: 1.55;
   text-rendering: optimizeLegibility;
 }
 
 ::selection {
-  background: var(--color-teal);
+  background: var(--color-accent);
   color: #fff;
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-teal);
+  outline: 2px solid var(--color-accent);
   outline-offset: 3px;
 }
 
 /* Layered so Tailwind utilities can still override them. */
 @layer components {
-  /* Inline text links: teal, underlined, clear hover state. */
   .link {
-    color: var(--color-teal);
+    color: var(--color-ink);
     text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.2em;
-    text-decoration-color: color-mix(in srgb, var(--color-teal) 45%, transparent);
-    transition: color 0.2s, text-decoration-color 0.2s;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.22em;
+    text-decoration-color: var(--color-accent);
+    transition: color 0.2s;
   }
   .link:hover {
-    color: var(--color-teal-dark);
-    text-decoration-color: currentColor;
+    color: var(--color-accent);
   }
 
   .eyebrow {
     font-family: var(--font-mono);
     font-size: 0.75rem;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
     color: var(--color-muted);
   }
 
+  /* Oversized display type. */
+  .mega {
+    font-weight: 700;
+    letter-spacing: -0.055em;
+    line-height: 0.92;
+  }
   .display {
     font-weight: 650;
-    letter-spacing: -0.03em;
-    line-height: 1.1;
+    letter-spacing: -0.04em;
+    line-height: 1.02;
+  }
+
+  .outline-text {
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--color-ink);
   }
 }
 
-/* Expandable details: custom marker, keyboard-accessible via native <details>. */
 details > summary {
   list-style: none;
   cursor: pointer;
@@ -86,7 +94,16 @@ details > summary::-webkit-details-marker {
   display: none;
 }
 details[open] .chev {
-  transform: rotate(90deg);
+  transform: rotate(45deg);
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.marquee {
+  animation: marquee 32s linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

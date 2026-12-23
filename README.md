@@ -4,7 +4,12 @@ Personal portfolio of **Chung-Cheng (Chris) Chiu, Principal AI/ML Engineer · Fo
 (Apple · Google DeepMind · Google).
 
 The site is written for engineering directors, researchers and technical recruiters. It leads with foundation-model
-infrastructure, distributed systems and evaluation, in a light, editorial design.
+infrastructure, distributed systems and evaluation.
+
+**Design: bold minimal.** It uses a white background, oversized black Geist type and one electric-blue accent
+(`#2b3bff`). Motion is rich: headlines rise word by word, sections reveal on scroll, and "Train. Evaluate. Serve."
+slides into place as you scroll. Diagrams draw themselves when they come into view. A blue curtain wipes between
+pages, and a progress bar tracks scrolling.
 
 ## Structure
 
@@ -33,8 +38,8 @@ infrastructure, distributed systems and evaluation, in a light, editorial design
 - **Career & research (`/career/`).** A compact employment timeline (the 2013 Google internship sits inside the USC
   period), selected research, patents and talks, education, and contact.
 
-Contact is LinkedIn and email only. Palette: warm white `#faf7f2`, navy text `#0f1b2d`, teal links `#0f766e`. Type uses
-the system font stack.
+Contact is LinkedIn and email only. Palette: white `#ffffff`, ink `#0a0a0a`, accent `#2b3bff`. Type: Geist and Geist
+Mono.
 
 ## Tech stack
 
@@ -43,8 +48,8 @@ the system font stack.
 | Framework | Next.js 16 (App Router), static export |
 | Language | TypeScript |
 | Styling | Tailwind CSS v4 |
-| Motion | Motion (page fade only; respects reduced motion) |
-| Diagrams | Hand-written inline SVG in `src/components/Diagrams.tsx` |
+| Motion | Motion (`src/components/Motion.tsx`: reveals, rising text, marquee, scroll-linked statement) |
+| Diagrams | Hand-written, animated inline SVG in `src/components/Diagrams.tsx` |
 
 ## Editing content
 
@@ -120,7 +125,8 @@ Import the repository and use the default Next.js settings, or upload the `out/`
 - Each diagram is an `<svg role="img">` with a title and description. On narrow screens it scrolls sideways inside a
   focusable container.
 - Columns stack on mobile. Layouts are checked at 375 px and 1440 px.
-- `prefers-reduced-motion` turns off the page fade and smooth scrolling.
+- `prefers-reduced-motion` turns off the curtain, reveals, rising text, marquee, scroll-linked motion, diagram drawing
+  and smooth scrolling. Content is shown in its final state.
 - `scripts/flatten-prefetch.mjs` runs after `next build` and copies the exported route-prefetch files to the flat
   names the router requests, so prefetching works on static hosts.
 - JSON-LD `Person` schema, Open Graph image, sitemap and robots files are generated at build time.

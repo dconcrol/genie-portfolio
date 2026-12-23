@@ -15,20 +15,22 @@ export default function Image() {
           height: "100%",
           display: "flex",
           flexDirection: "column",
-          justifyContent: "center",
-          background: "#faf7f2",
-          color: "#0f1b2d",
-          padding: 80,
-          borderTop: "16px solid #0f766e",
+          justifyContent: "space-between",
+          background: "#ffffff",
+          color: "#0a0a0a",
+          padding: 72,
         }}
       >
-        <div style={{ display: "flex", fontSize: 24, letterSpacing: 3, color: "#5b6678", textTransform: "uppercase" }}>
+        <div style={{ display: "flex", alignItems: "center", fontSize: 24, letterSpacing: 3, color: "#6b6b6b", textTransform: "uppercase" }}>
+          <div style={{ width: 16, height: 16, borderRadius: 8, background: "#2b3bff", marginRight: 16 }} />
           Apple · Google DeepMind · Google
         </div>
-        <div style={{ display: "flex", fontSize: 76, marginTop: 28, letterSpacing: -2, fontWeight: 700 }}>{person.fullName}</div>
-        <div style={{ display: "flex", fontSize: 36, marginTop: 16, color: "#115e59" }}>{person.positioning}</div>
-        <div style={{ display: "flex", fontSize: 28, marginTop: 36, color: "#33415c", maxWidth: 980, lineHeight: 1.4 }}>
-          I build the systems engineers use to train, evaluate and serve foundation models.
+        <div style={{ display: "flex", flexDirection: "column" }}>
+          <div style={{ display: "flex", fontSize: 150, letterSpacing: -9, fontWeight: 800, lineHeight: 0.9 }}>Chung-Cheng</div>
+          <div style={{ display: "flex", fontSize: 150, letterSpacing: -9, fontWeight: 800, lineHeight: 0.95 }}>(Chris) Chiu</div>
+        </div>
+        <div style={{ display: "flex", fontSize: 34, fontWeight: 600 }}>
+          Principal AI/ML Engineer ·<span style={{ color: "#2b3bff", marginLeft: 12 }}>Foundation Models & Distributed Systems</span>
         </div>
       </div>
     ),
