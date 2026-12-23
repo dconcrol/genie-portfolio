@@ -1,87 +1,84 @@
 "use client";
 
-import { motion, useScroll, useTransform, type MotionValue } from "motion/react";
-import { useRef } from "react";
-import { about, person } from "@/content/profile";
-import { Reveal, SectionLabel } from "@/components/ui/Reveal";
+import { about, milestones, person } from "@/content/profile";
+import { SectionHead } from "@/components/ui/Reveal";
+import { Tile } from "@/components/ui/Tile";
 
-function Word({ children, progress, range }: { children: string; progress: MotionValue<number>; range: [number, number] }) {
-  const opacity = useTransform(progress, range, [0.16, 1]);
-  return (
-    <span className="relative mr-[0.22em] inline-block">
-      <motion.span style={{ opacity }}>{children}</motion.span>
-    </span>
-  );
-}
+const [realtime, years, gemini, usm, accuracy] = milestones;
+const chapters = ["Now", "Before", "Origins"];
 
-/** A statement whose words light up as you read down the page. */
-function ScrollStatement({ text }: { text: string }) {
-  const ref = useRef<HTMLParagraphElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 0.85", "end 0.45"] });
-  const words = text.split(" ");
+function Metric({ m, big = false }: { m: (typeof milestones)[number]; big?: boolean }) {
   return (
-    <p ref={ref} className="display text-[clamp(2rem,4.6vw,4.4rem)] leading-[1.04]">
-      <span className="sr-only">{text}</span>
-      <span aria-hidden>
-        {words.map((w, i) => (
-          <Word key={i} progress={scrollYProgress} range={[i / words.length, (i + 1) / words.length]}>
-            {w}
-          </Word>
-        ))}
-      </span>
-    </p>
+    <>
+      <p className={`display text-spectral ${big ? "text-[clamp(4.5rem,9vw,8rem)]" : "text-[clamp(3rem,5vw,4.5rem)]"}`}>{m.value}</p>
+      <p className="mt-3 text-lg font-medium text-paper">{m.label}</p>
+      <p className="mt-1.5 text-sm leading-relaxed text-paper-dim">{m.context}</p>
+    </>
   );
 }
 
 export function About() {
   return (
-    <section id="about" className="relative px-5 py-28 md:px-10 md:py-44" aria-labelledby="about-title">
-      <h2 id="about-title" className="sr-only">About</h2>
-      <div className="grid gap-12 md:grid-cols-12">
-        <div className="md:col-span-3">
-          <div className="md:sticky md:top-32">
-            <SectionLabel index="01">About</SectionLabel>
-          </div>
-        </div>
-        <div className="md:col-span-9">
-          <ScrollStatement text={about.statement} />
+    <section id="about" className="relative px-5 py-28 md:px-10 md:py-40" aria-labelledby="about-title">
+      <div id="about-title">
+        <SectionHead
+          index="01"
+          label="About"
+          title="Where raw signal"
+          accent="becomes meaning."
+          intro={person.summary}
+        />
+      </div>
 
-          <div className="mt-20 grid gap-12 md:mt-28 md:grid-cols-9">
-            <div className="space-y-6 text-lg leading-relaxed text-paper-dim md:col-span-5">
-              {about.paragraphs.map((p, i) => (
-                <Reveal key={i} delay={i * 0.08} as="p">
-                  {p}
-                </Reveal>
-              ))}
-            </div>
-            <Reveal delay={0.15} className="md:col-span-3 md:col-start-7">
-              <dl className="divide-y divide-line border-y border-line">
-                {[
-                  ["Role", person.role],
-                  ["Credential", person.credential],
-                  ["Based in", person.location],
-                  ["Status", person.availability],
-                ].map(([k, v]) => (
-                  <div key={k} className="flex items-baseline justify-between gap-4 py-4">
-                    <dt className="eyebrow !text-[0.64rem]">{k}</dt>
-                    <dd className="text-right text-sm text-paper">{v}</dd>
-                  </div>
-                ))}
-              </dl>
-            </Reveal>
+      <div className="mt-16 grid gap-3 md:mt-20 md:grid-cols-12 md:gap-4">
+        <Tile className="flex flex-col justify-between md:col-span-7 md:row-span-2">
+          <p className="eyebrow">In one sentence</p>
+          <p className="mt-10 text-[clamp(1.6rem,2.8vw,2.6rem)] font-medium leading-[1.15] tracking-[-0.025em] text-paper">
+            {about.statement}
+          </p>
+          <div className="mt-10 flex flex-wrap gap-2">
+            {person.focus.map((f) => (
+              <span key={f} className="rounded-full border border-line bg-white/[0.03] px-3 py-1 font-mono text-[11px] text-paper-dim">
+                {f}
+              </span>
+            ))}
           </div>
+        </Tile>
+        <Tile className="md:col-span-5" delay={0.08}>
+          <Metric m={realtime} big />
+        </Tile>
+        <Tile className="md:col-span-5" delay={0.12}>
+          <Metric m={years} big />
+        </Tile>
 
-          <ol className="mt-24 grid gap-px overflow-hidden border-y border-line md:grid-cols-3">
+        {about.paragraphs.map((p, i) => (
+          <Tile key={i} className="md:col-span-4" delay={i * 0.06}>
+            <p className="font-mono text-[11px] text-signal">
+              0{i + 1} · {chapters[i]}
+            </p>
+            <p className="mt-5 leading-relaxed text-paper-dim">{p}</p>
+          </Tile>
+        ))}
+
+        {[gemini, usm, accuracy].map((m, i) => (
+          <Tile key={m.label} className="md:col-span-4" delay={i * 0.06}>
+            <Metric m={m} />
+          </Tile>
+        ))}
+
+        <Tile className="md:col-span-12 !p-0">
+          <ol className="grid md:grid-cols-3">
             {about.principles.map((p, i) => (
-              <Reveal key={p.title} as="li" delay={i * 0.1} className="py-8 md:px-8 md:first:pl-0 md:[&:not(:first-child)]:border-l md:[&:not(:first-child)]:border-line">
-                <span className="font-mono text-xs text-amber">{String(i + 1).padStart(2, "0")}</span>
-                <h3 className="display mt-4 text-3xl italic">{p.title}</h3>
-                <p className="mt-3 text-paper-dim">{p.body}</p>
-              </Reveal>
+              <li key={p.title} className={`p-6 md:p-8 ${i > 0 ? "border-t border-line md:border-l md:border-t-0" : ""}`}>
+                <p className="font-mono text-[11px] text-muted">Principle {String(i + 1).padStart(2, "0")}</p>
+                <h3 className="mt-3 text-xl font-semibold tracking-tight">{p.title}</h3>
+                <p className="mt-2 text-paper-dim">{p.body}</p>
+              </li>
             ))}
           </ol>
-        </div>
+        </Tile>
       </div>
+      <p className="mt-5 font-mono text-[11px] text-muted">Every figure on this page is taken from my résumé.</p>
     </section>
   );
 }

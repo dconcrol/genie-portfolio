@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
@@ -8,7 +8,7 @@ import { lockScroll, scrollToId } from "@/lib/scroll";
 
 const ease = [0.76, 0, 0.24, 1] as const;
 
-export function Nav({ onEnterRoom }: { onEnterRoom: () => void }) {
+export function Nav({ onExplore }: { onExplore: () => void }) {
   const [open, setOpen] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -59,26 +59,26 @@ export function Nav({ onEnterRoom }: { onEnterRoom: () => void }) {
       >
         <div
           className={`mx-auto flex items-center justify-between px-5 py-4 transition-colors duration-500 md:px-10 md:py-5 ${
-            scrolled && !open ? "bg-ink/70 backdrop-blur-md" : ""
+            scrolled && !open ? "bg-ink/50 backdrop-blur-xl" : ""
           }`}
         >
           <a href="#top" onClick={(e) => { e.preventDefault(); go("top"); }} className="group flex items-baseline gap-3">
-            <span className="display text-2xl italic">{person.name}</span>
+            <span className="flex items-center gap-2.5 text-lg font-semibold tracking-tight"><span className="h-2.5 w-2.5 rounded-full bg-gradient-to-br from-signal via-pulse to-glow shadow-[0_0_12px_var(--color-signal)]" />{person.name}</span>
             <span className="eyebrow hidden lg:inline">{person.role}</span>
           </a>
 
           <div className="flex items-center gap-2 md:gap-3">
-            <span className="hidden items-center gap-2 rounded-full border border-line px-3 py-1.5 md:flex">
+            <span className="hidden items-center gap-2 glass rounded-full px-3 py-1.5 md:flex">
               <span className="relative flex h-1.5 w-1.5">
-                <span className="absolute inset-0 rounded-full bg-amber" style={{ animation: "ping-soft 2s ease-out infinite" }} />
-                <span className="relative h-1.5 w-1.5 rounded-full bg-amber" />
+                <span className="absolute inset-0 rounded-full bg-signal" style={{ animation: "ping-soft 2s ease-out infinite" }} />
+                <span className="relative h-1.5 w-1.5 rounded-full bg-signal" />
               </span>
               <span className="eyebrow !text-[0.66rem]">{person.availability}</span>
             </span>
             <a
               href={asset(person.resumePdf)}
               download
-              className="eyebrow hidden rounded-full border border-line px-4 py-2 transition-colors hover:border-amber hover:text-paper sm:block"
+              className="glass hidden rounded-full px-4 py-2 text-sm font-medium transition-colors hover:!border-white/25 sm:block"
             >
               Résumé ↓
             </a>
@@ -87,7 +87,7 @@ export function Nav({ onEnterRoom }: { onEnterRoom: () => void }) {
               aria-expanded={open}
               aria-controls="site-menu"
               aria-label={open ? "Close menu" : "Open menu"}
-              className="group relative flex h-11 w-11 items-center justify-center rounded-full border border-line transition-colors hover:border-amber"
+              className="group relative flex h-11 w-11 items-center justify-center glass rounded-full transition-colors hover:!border-white/25"
             >
               <span className={`absolute h-px w-4 bg-paper transition-transform duration-500 ${open ? "rotate-45" : "-translate-y-[3px]"}`} />
               <span className={`absolute h-px w-4 bg-paper transition-transform duration-500 ${open ? "-rotate-45" : "translate-y-[3px]"}`} />
@@ -101,7 +101,7 @@ export function Nav({ onEnterRoom }: { onEnterRoom: () => void }) {
           <motion.nav
             id="site-menu"
             aria-label="Primary"
-            className="fixed inset-0 z-40 flex flex-col justify-end bg-ink-2 px-5 pb-8 pt-28 md:px-10 md:pb-10"
+            className="fixed inset-0 z-40 flex flex-col justify-end bg-ink/80 backdrop-blur-2xl px-5 pb-8 pt-28 md:px-10 md:pb-10"
             initial={{ clipPath: "inset(0 0 100% 0)" }}
             animate={{ clipPath: "inset(0 0 0% 0)" }}
             exit={{ clipPath: "inset(0 0 100% 0)" }}
@@ -119,10 +119,10 @@ export function Nav({ onEnterRoom }: { onEnterRoom: () => void }) {
                       animate={{ y: "0%" }}
                       transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1], delay: 0.25 + i * 0.05 }}
                     >
-                      <span className={`font-mono text-xs ${active === n.id ? "text-amber" : "text-muted"}`}>
+                      <span className={`font-mono text-xs ${active === n.id ? "text-signal" : "text-muted"}`}>
                         {String(i + 1).padStart(2, "0")}
                       </span>
-                      <span className="display text-[clamp(2.6rem,7.5vw,6rem)] transition-[color,font-style] duration-300 group-hover:italic group-hover:text-amber">
+                      <span className="display text-[clamp(2.4rem,7vw,5.5rem)] transition-colors duration-300 group-hover:text-signal">
                         {n.label}
                       </span>
                     </motion.a>
@@ -136,10 +136,10 @@ export function Nav({ onEnterRoom }: { onEnterRoom: () => void }) {
                 transition={{ delay: 0.6 }}
               >
                 <button
-                  onClick={() => { setOpen(false); setTimeout(onEnterRoom, 450); }}
-                  className="eyebrow rounded-full border border-amber/60 px-5 py-3 text-amber transition-colors hover:bg-amber hover:text-ink"
+                  onClick={() => { setOpen(false); setTimeout(onExplore, 450); }}
+                  className="rounded-full bg-paper px-6 py-3 text-sm font-semibold text-ink shadow-[0_0_40px_-8px_rgba(103,232,249,0.6)]"
                 >
-                  Enter the Listening Room
+                  Explore in 3D
                 </button>
                 <div className="space-y-1 text-paper-dim">
                   <a href={`mailto:${person.email}`} className="block hover:text-paper">{person.email}</a>

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
@@ -80,7 +80,7 @@ export function Cursor() {
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0 z-[100]">
       <div ref={dot} className="absolute left-0 top-0 opacity-0 transition-opacity duration-300">
-        <div className="-ml-[3px] -mt-[3px] h-[6px] w-[6px] rounded-full bg-amber" />
+        <div className="-ml-[3px] -mt-[3px] h-[6px] w-[6px] rounded-full bg-signal shadow-[0_0_10px_var(--color-signal)]" />
       </div>
       <div ref={ring} className="absolute left-0 top-0 opacity-0 transition-opacity duration-300">
         <div
@@ -90,8 +90,8 @@ export function Cursor() {
             height: label ? 88 : active ? 52 : 30,
             marginLeft: label ? -44 : active ? -26 : -15,
             marginTop: label ? -44 : active ? -26 : -15,
-            backgroundColor: label ? "rgb(255 157 77 / 0.92)" : "transparent",
-            borderColor: label ? "transparent" : active ? "rgb(255 157 77 / 0.8)" : undefined,
+            backgroundColor: label ? "rgb(237 240 247 / 0.95)" : "transparent",
+            borderColor: label ? "transparent" : active ? "rgb(103 232 249 / 0.8)" : undefined,
           }}
         >
           {label && (

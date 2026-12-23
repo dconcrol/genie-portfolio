@@ -1,4 +1,4 @@
-import { ImageResponse } from "next/og";
+﻿import { ImageResponse } from "next/og";
 import { person } from "@/content/profile";
 
 export const dynamic = "force-static";
@@ -20,16 +20,16 @@ function wavePath() {
 export default function Image() {
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: "#0a0a0b", color: "#ece6da", padding: 72, position: "relative" }}>
-        <div style={{ display: "flex", fontSize: 22, letterSpacing: 4, color: "#b9b3a8", textTransform: "uppercase" }}>
+      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: "radial-gradient(circle at 80% 30%, #2a1f4d 0%, #0b0d18 45%, #05060a 75%)", color: "#edf0f7", padding: 72, position: "relative" }}>
+        <div style={{ display: "flex", fontSize: 22, letterSpacing: 4, color: "#a3abbd", textTransform: "uppercase" }}>
           Apple · Google DeepMind · Google Brain
         </div>
-        <div style={{ display: "flex", fontSize: 140, marginTop: 40, letterSpacing: -4 }}>
-          Chris <span style={{ color: "#ff9d4d", marginLeft: 28 }}>Chiu</span>
+        <div style={{ display: "flex", fontSize: 140, marginTop: 40, letterSpacing: -6, fontWeight: 600 }}>
+          Chris <span style={{ color: "#a78bfa", marginLeft: 28 }}>Chiu</span>
         </div>
         <div style={{ display: "flex", fontSize: 40, marginTop: 8 }}>{person.role} — {person.credential}</div>
         <svg width="1200" height="630" viewBox="0 0 1200 630" style={{ position: "absolute", left: 0, top: 0 }}>
-          <path d={wavePath()} fill="none" stroke="#ff9d4d" strokeWidth="3" />
+          <path d={wavePath()} fill="none" stroke="#67e8f9" strokeWidth="3" />
         </svg>
       </div>
     ),

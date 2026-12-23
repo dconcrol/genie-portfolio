@@ -408,7 +408,6 @@ export const nav = [
   { id: "experience", label: "Experience" },
   { id: "work", label: "Work" },
   { id: "expertise", label: "Expertise" },
-  { id: "milestones", label: "Milestones" },
   { id: "education", label: "Education" },
   { id: "contact", label: "Contact" },
 ] as const;

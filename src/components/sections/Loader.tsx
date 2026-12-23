@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
@@ -67,11 +67,11 @@ export function Loader() {
 
           <div className="relative">
             <div className="h-px w-full bg-paper/10">
-              <div className="h-px bg-amber" style={{ width: `${count}%` }} />
+              <div className="h-px bg-gradient-to-r from-signal via-pulse to-glow shadow-[0_0_12px_var(--color-signal)]" style={{ width: `${count}%` }} />
             </div>
             <div className="mt-6 overflow-hidden">
               <motion.p
-                className="display text-[clamp(3.5rem,12vw,11rem)] italic"
+                className="display text-[clamp(3.5rem,12vw,11rem)]"
                 initial={{ y: "100%" }}
                 animate={{ y: count > 55 ? "0%" : "100%" }}
                 transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}

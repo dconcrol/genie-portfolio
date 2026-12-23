@@ -5,7 +5,8 @@ import { person } from "@/content/profile";
 import { asset } from "@/lib/asset";
 import { scrollToId } from "@/lib/scroll";
 import { Reveal, SectionLabel, SplitLines } from "@/components/ui/Reveal";
-import { VoiceWave } from "@/components/visual/VoiceWave";
+import { Tile } from "@/components/ui/Tile";
+import { MicButton } from "@/components/ui/MicButton";
 
 export function Contact() {
   const [copied, setCopied] = useState(false);
@@ -28,83 +29,72 @@ export function Contact() {
   ];
 
   return (
-    <section id="contact" className="relative overflow-hidden px-5 pb-10 pt-28 md:px-10 md:pt-44" aria-labelledby="contact-title">
-      <div className="grid gap-10 md:grid-cols-12">
-        <div className="md:col-span-3">
-          <SectionLabel index="07">Contact</SectionLabel>
-        </div>
-        <div className="md:col-span-9">
-          <p className="eyebrow inline-flex items-center gap-2 !text-amber">
-            <span className="h-1.5 w-1.5 rounded-full bg-amber" /> {person.availability}
+    <section id="contact" className="relative overflow-hidden px-5 pb-8 pt-28 md:px-10 md:pt-44" aria-labelledby="contact-title">
+      <div className="mx-auto flex max-w-5xl flex-col items-center text-center">
+        <SectionLabel index="06">Contact</SectionLabel>
+        <p className="mt-8 inline-flex items-center gap-2 text-sm text-signal">
+          <span className="relative flex h-2 w-2">
+            <span className="absolute inset-0 rounded-full bg-signal" style={{ animation: "ping-soft 2s ease-out infinite" }} />
+            <span className="relative h-2 w-2 rounded-full bg-signal" />
+          </span>
+          {person.availability}
+        </p>
+        <h2 id="contact-title" className="display mt-6 text-[clamp(3.2rem,9vw,9rem)]">
+          <SplitLines lines={["Let’s build what", <span key="a" className="text-spectral">listens next.</span>]} />
+        </h2>
+        <Reveal delay={0.15}>
+          <p className="mx-auto mt-8 max-w-2xl text-lg text-paper-dim">
+            I’m open to new opportunities in AI/ML engineering and technical leadership — foundation models, speech and audio,
+            evaluation and ML infrastructure. Email is the fastest way to reach me.
           </p>
-          <h2 id="contact-title" className="display mt-6 text-[clamp(3.4rem,9vw,9.5rem)]">
-            <SplitLines lines={["Let’s build what", <em key="e" className="text-amber">listens next.</em>]} />
-          </h2>
-          <Reveal delay={0.15}>
-            <p className="mt-8 max-w-2xl text-lg text-paper-dim">
-              I’m open to new opportunities in AI/ML engineering and technical leadership — foundation models, speech and
-              audio, evaluation and ML infrastructure. Email is the fastest way to reach me.
-            </p>
-          </Reveal>
+        </Reveal>
 
-          <Reveal delay={0.2} className="mt-12 flex flex-wrap items-center gap-3">
-            <a
-              href={`mailto:${person.email}`}
-              data-cursor="Write"
-              className="group inline-flex items-center gap-3 rounded-full bg-amber px-7 py-4 font-mono text-xs uppercase tracking-[0.18em] text-ink transition-transform duration-500 hover:scale-[1.03]"
-            >
-              Email me <span className="transition-transform group-hover:translate-x-1">→</span>
-            </a>
-            <button
-              onClick={copy}
-              className="rounded-full border border-paper/25 px-6 py-4 font-mono text-xs uppercase tracking-[0.18em] transition-colors hover:border-paper"
-              aria-live="polite"
-            >
-              {copied ? "Copied ✓" : "Copy email"}
-            </button>
-            <a
-              href={asset(person.resumePdf)}
-              download
-              className="rounded-full border border-paper/25 px-6 py-4 font-mono text-xs uppercase tracking-[0.18em] transition-colors hover:border-paper"
-            >
-              Résumé · PDF ↓
-            </a>
-            <a href={asset(person.resumeDocx)} download className="px-2 text-sm text-paper-dim underline decoration-paper/30 underline-offset-4 hover:text-paper">
-              or DOCX
-            </a>
-          </Reveal>
-
-          <dl className="mt-20 grid border-t border-line sm:grid-cols-2">
-            {channels.map((c, i) => (
-              <div key={c.k} className={`border-b border-line py-6 ${i % 2 ? "sm:border-l sm:pl-8" : "sm:pr-8"}`}>
-                <dt className="eyebrow !text-[0.64rem]">{c.k}</dt>
-                <dd className="mt-2 text-lg">
-                  {c.href ? (
-                    <a
-                      href={c.href}
-                      {...(c.external ? { target: "_blank", rel: "noreferrer" } : {})}
-                      className="transition-colors hover:text-amber"
-                    >
-                      {c.v}
-                      {c.external && <span className="sr-only"> (opens in a new tab)</span>}
-                    </a>
-                  ) : (
-                    c.v
-                  )}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </div>
+        <Reveal delay={0.2} className="mt-10 flex flex-wrap items-center justify-center gap-3">
+          <a
+            href={`mailto:${person.email}`}
+            data-cursor="Write"
+            className="group inline-flex items-center gap-3 rounded-full bg-paper px-7 py-4 text-sm font-semibold text-ink shadow-[0_0_40px_-8px_rgba(103,232,249,0.6)] transition-transform duration-500 hover:scale-[1.03]"
+          >
+            Email me <span className="transition-transform group-hover:translate-x-1">→</span>
+          </a>
+          <button onClick={copy} className="glass rounded-full px-6 py-4 text-sm font-medium transition-colors hover:!border-white/25" aria-live="polite">
+            {copied ? "Copied ✓" : "Copy email"}
+          </button>
+          <a href={asset(person.resumePdf)} download className="glass rounded-full px-6 py-4 text-sm font-medium transition-colors hover:!border-white/25">
+            Résumé · PDF ↓
+          </a>
+          <a href={asset(person.resumeDocx)} download className="px-2 text-sm text-paper-dim underline decoration-paper/30 underline-offset-4 hover:text-paper">
+            or DOCX
+          </a>
+        </Reveal>
+        <Reveal delay={0.25} className="mt-6">
+          <MicButton />
+        </Reveal>
       </div>
 
-      <div className="pointer-events-none relative -mx-5 mt-24 h-40 md:-mx-10 md:h-56">
-        <VoiceWave className="absolute inset-0 h-full w-full" gain={0.7} layers={4} />
-      </div>
+      <dl className="mx-auto mt-20 grid max-w-6xl gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {channels.map((c, i) => (
+          <Tile key={c.k} delay={i * 0.05} className="!p-6">
+            <dt className="eyebrow">{c.k}</dt>
+            <dd className="mt-3 break-words text-lg">
+              {c.href ? (
+                <a href={c.href} {...(c.external ? { target: "_blank", rel: "noreferrer" } : {})} className="transition-colors hover:text-signal">
+                  {c.v}
+                  {c.external && <span className="sr-only"> (opens in a new tab)</span>}
+                </a>
+              ) : (
+                c.v
+              )}
+            </dd>
+          </Tile>
+        ))}
+      </dl>
 
-      <footer className="flex flex-col gap-4 border-t border-line pt-6 text-sm text-muted md:flex-row md:items-center md:justify-between">
-        <p>© {new Date().getFullYear()} {person.name}. {person.role}.</p>
-        <button onClick={() => scrollToId("top")} className="eyebrow self-start hover:text-paper md:self-auto">
+      <footer className="mx-auto mt-28 flex max-w-6xl flex-col gap-4 border-t border-line pt-6 text-sm text-muted md:flex-row md:items-center md:justify-between">
+        <p>
+          © {new Date().getFullYear()} {person.name}. {person.role}.
+        </p>
+        <button onClick={() => scrollToId("top")} className="self-start hover:text-paper md:self-auto">
           Back to top ↑
         </button>
       </footer>

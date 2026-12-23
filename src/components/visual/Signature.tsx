@@ -1,9 +1,9 @@
-import type { Signature as SignatureKind } from "@/content/profile";
+﻿import type { Signature as SignatureKind } from "@/content/profile";
 
 const W = 400;
 const H = 260;
-const AMBER = "#ff9d4d";
-const PAPER = "rgba(236,230,218,";
+const AMBER = "#67e8f9";
+const PAPER = "rgba(226,232,255,";
 
 function rng(seed: number) {
   let s = seed;
@@ -274,7 +274,13 @@ export function Signature({ kind, className }: { kind: SignatureKind; className?
   const Comp = MAP[kind];
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className={className} aria-hidden preserveAspectRatio="xMidYMid meet">
-      <rect width={W} height={H} fill="#0e0e10" />
+      <defs>
+        <radialGradient id="sig-bg" cx="50%" cy="40%" r="75%">
+          <stop offset="0%" stopColor="#141a2b" />
+          <stop offset="100%" stopColor="#07080d" />
+        </radialGradient>
+      </defs>
+      <rect width={W} height={H} fill="url(#sig-bg)" />
       <g opacity={0.5}>
         {Array.from({ length: 11 }).map((_, i) => (
           <line key={i} x1={0} y1={i * 26} x2={W} y2={i * 26} stroke={`${PAPER}0.035)`} />

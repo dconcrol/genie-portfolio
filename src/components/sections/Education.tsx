@@ -1,42 +1,28 @@
 import { education } from "@/content/profile";
-import { Reveal, SplitLines } from "@/components/ui/Reveal";
+import { SectionHead } from "@/components/ui/Reveal";
+import { Tile } from "@/components/ui/Tile";
 
 export function Education() {
   return (
-    <section id="education" className="relative bg-paper px-5 py-28 text-ink md:px-10 md:py-40" aria-labelledby="education-title">
-      <div className="grid gap-10 md:grid-cols-12">
-        <div className="md:col-span-3">
-          <div className="eyebrow flex items-center gap-3 !text-ink/60">
-            <span className="text-amber-dim">06</span>
-            <span className="h-px w-8 bg-ink/25" />
-            <span>Education</span>
-          </div>
-        </div>
-        <div className="md:col-span-9">
-          <h2 id="education-title" className="display text-[clamp(3rem,7.5vw,7.5rem)]">
-            <SplitLines lines={["Trained in", <em key="e">computer science.</em>]} />
-          </h2>
-        </div>
+    <section id="education" className="relative px-5 py-28 md:px-10 md:py-40" aria-labelledby="education-title">
+      <div id="education-title">
+        <SectionHead index="05" label="Education" title="Trained in" accent="computer science." />
       </div>
 
-      <ol className="mt-20 md:mt-28">
+      <ol className="mt-16 grid gap-4 md:mt-20 md:grid-cols-3">
         {education.map((e, i) => (
-          <Reveal as="li" key={e.school} delay={i * 0.06}>
-            <div className="group grid gap-3 border-t border-ink/15 py-10 md:grid-cols-12 md:items-baseline md:gap-10">
-              <span className="font-mono text-sm tabular-nums text-ink/60 md:col-span-3">{e.years}</span>
-              <div className="md:col-span-6">
-                <h3 className="display text-[clamp(2.2rem,4.5vw,4.2rem)] transition-[font-style] group-hover:italic">{e.degree}</h3>
-                <p className="mt-1 text-lg text-ink/70">{e.field}</p>
-              </div>
-              <div className="md:col-span-3 md:text-right">
-                <p className="text-lg">{e.school}</p>
-                <p className="text-sm text-ink/55">{e.place}</p>
-              </div>
+          <Tile as="li" key={e.school} delay={i * 0.08} className="flex flex-col">
+            <p className="font-mono text-xs tabular-nums text-signal">{e.years}</p>
+            <h3 className="display mt-8 text-[clamp(2.4rem,4vw,3.6rem)]">{e.degree}</h3>
+            <p className="mt-2 text-lg text-paper">{e.field}</p>
+            <div className="mt-10 border-t border-line pt-5 md:mt-auto">
+              <p className="text-paper">{e.school}</p>
+              <p className="text-sm text-muted">{e.place}</p>
             </div>
-          </Reveal>
+          </Tile>
         ))}
       </ol>
-      <p className="border-t border-ink/15 pt-6 text-ink/60">
+      <p className="mt-6 max-w-2xl text-paper-dim">
         Doctoral research was carried out at the USC Institute for Creative Technologies, on generative models of human motion and behaviour.
       </p>
     </section>

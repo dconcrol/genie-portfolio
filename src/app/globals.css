@@ -1,19 +1,21 @@
 @import "tailwindcss";
 
+@custom-variant pointer-coarse (@media (pointer: coarse));
+
 @theme {
-  --color-ink: #0a0a0b;
-  --color-ink-2: #111113;
-  --color-ink-3: #1a1a1d;
-  --color-paper: #ece6da;
-  --color-paper-dim: #b9b3a8;
-  --color-muted: #7f7a72;
-  --color-line: rgb(236 230 218 / 0.12);
-  --color-amber: #ff9d4d;
-  --color-amber-dim: #b8662a;
+  --color-ink: #05060a;
+  --color-ink-2: #0a0c13;
+  --color-ink-3: #11141e;
+  --color-paper: #edf0f7;
+  --color-paper-dim: #a3abbd;
+  --color-muted: #646c80;
+  --color-line: rgb(237 240 247 / 0.09);
+  --color-signal: #67e8f9;
+  --color-pulse: #a78bfa;
+  --color-glow: #f0abfc;
 
   --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
-  --font-serif: var(--font-instrument), "Times New Roman", serif;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
@@ -28,6 +30,10 @@ html {
   color: var(--color-paper);
   -webkit-text-size-adjust: 100%;
   overflow-x: clip;
+}
+
+html[data-intro="seen"] .intro-loader {
+  display: none;
 }
 
 html.lenis,
@@ -46,73 +52,80 @@ body {
   background: var(--color-ink);
   overflow-x: clip;
   text-rendering: optimizeLegibility;
+  font-feature-settings: "ss01", "cv11";
 }
 
 ::selection {
-  background: var(--color-amber);
+  background: var(--color-signal);
   color: var(--color-ink);
 }
 
 :focus-visible {
-  outline: 1.5px solid var(--color-amber);
+  outline: 1.5px solid var(--color-signal);
   outline-offset: 4px;
-}
-
-html[data-intro="seen"] .intro-loader {
-  display: none;
-}
-
-/* Film grain — sits above everything, never intercepts input. */
-.grain {
-  pointer-events: none;
-  position: fixed;
-  inset: -50%;
-  z-index: 90;
-  opacity: 0.055;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-  animation: grain 1.2s steps(6) infinite;
-}
-@keyframes grain {
-  0% { transform: translate(0, 0); }
-  20% { transform: translate(-3%, 2%); }
-  40% { transform: translate(2%, -3%); }
-  60% { transform: translate(-2%, -1%); }
-  80% { transform: translate(3%, 3%); }
-  100% { transform: translate(0, 0); }
 }
 
 .eyebrow {
   font-family: var(--font-mono);
   font-size: 0.72rem;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--color-paper-dim);
 }
 
+/* Large display type: tight, heavy, modern grotesk. */
 .display {
-  font-family: var(--font-serif);
-  font-weight: 400;
-  letter-spacing: -0.02em;
-  line-height: 0.92;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  line-height: 0.95;
 }
 
-.hairline {
-  height: 1px;
-  background: var(--color-line);
+/* Spectral gradient text — used sparingly for one key phrase per section. */
+.text-spectral {
+  background: linear-gradient(100deg, var(--color-signal) 0%, var(--color-pulse) 55%, var(--color-glow) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
-/* Travelling pulse along the signal chain. */
-@keyframes pulse-travel {
-  from { transform: translateX(-10%); opacity: 0; }
-  10% { opacity: 1; }
-  90% { opacity: 1; }
-  to { transform: translateX(1000%); opacity: 0; }
+/* Frosted glass surface for panels and tiles. */
+.glass {
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.055), rgb(255 255 255 / 0.02)),
+    rgb(8 10 16 / 0.55);
+  border: 1px solid rgb(255 255 255 / 0.09);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
 }
-@keyframes pulse-travel-y {
-  from { transform: translateY(-10%); opacity: 0; }
-  10% { opacity: 1; }
-  90% { opacity: 1; }
-  to { transform: translateY(1000%); opacity: 0; }
+
+/* Pointer-following highlight on tiles: set --mx/--my from JS. */
+.spotlight {
+  position: relative;
+  isolation: isolate;
+}
+.spotlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgb(103 232 249 / 0.1), transparent 45%);
+  opacity: 0;
+  transition: opacity 0.4s;
+  z-index: -1;
+  pointer-events: none;
+}
+.spotlight:hover::before {
+  opacity: 1;
+}
+
+.noise {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 }
 
 @keyframes ping-soft {
@@ -120,14 +133,24 @@ html[data-intro="seen"] .intro-loader {
   100% { transform: scale(3.2); opacity: 0; }
 }
 
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
 @keyframes eq {
   from { transform: scaleY(0.35); }
   to { transform: scaleY(1); }
 }
 
-@keyframes marquee {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
+@keyframes drop {
+  from { transform: translateY(-100%); }
+  to { transform: translateY(200%); }
+}
+
+@keyframes shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -139,7 +162,6 @@ html[data-intro="seen"] .intro-loader {
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
   }
-  .grain { display: none; }
 }
 
 @media (hover: hover) and (pointer: fine) {
