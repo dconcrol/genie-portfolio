@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { chapters } from "@/content/profile";
-import { ChapterView } from "@/components/story/ChapterView";
+import { ChapterView } from "@/components/ChapterView";
 
 export const dynamicParams = false;
 

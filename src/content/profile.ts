@@ -1,51 +1,41 @@
 /**
  * Single source of truth for every piece of personal content on the site.
- * Edit this file to update copy, roles, projects, skills or contact details.
- * Everything here is taken from the résumé — keep it that way.
+ * Edit this file to update copy, roles, projects, research or contact details.
+ * Personal responsibilities and internal outcomes come from the résumé; public
+ * sources are linked only for authorship, team credit or technical context.
  */
 
 export const site = {
   url: "https://dconcrol.github.io/genie-portfolio",
-  title: "Chris Chiu — Principal AI/ML Engineer",
+  title: "Chung-Cheng (Chris) Chiu — Principal AI/ML Engineer",
   description:
-    "Chris Chiu is a Principal AI/ML Engineer and Ph.D. computer scientist with 17+ years across Apple, Google DeepMind and Google, specialising in foundation models, speech and audio intelligence, and the infrastructure that ships them.",
+    "Principal AI/ML Engineer working on foundation models and distributed systems. I build the systems engineers use to train, evaluate and serve foundation models — at Apple, Google DeepMind and Google.",
 };
 
 export const person = {
   name: "Chris Chiu",
   fullName: "Chung-Cheng (Chris) Chiu",
   role: "Principal AI/ML Engineer",
+  positioning: "Principal AI/ML Engineer · Foundation Models & Distributed Systems",
   credential: "Ph.D. Computer Science",
   location: "Palo Alto, California",
   email: "c.chiuwork555@gmail.com",
-  phone: "(774) 702-8433",
-  phoneHref: "+17747028433",
-  linkedin: "https://www.linkedin.com/in/chung-cheng-chiu-34968a34/",
+  linkedin: "https://www.linkedin.com/in/chung-cheng-chiu-34968a34",
   linkedinLabel: "linkedin.com/in/chung-cheng-chiu",
   resumePdf: "/resume/Chris-Chiu-Resume.pdf",
-  resumeDocx: "/resume/Chris-Chiu-Resume.docx",
   availability: "Open to new opportunities",
-  employers: ["Apple", "Google DeepMind", "Google"],
-  headline: "I build machines that listen, speak and reason — and the systems that make them reliable at scale.",
-  focus: ["Foundation models", "Speech & audio AI", "ML infrastructure", "Evaluation"],
-  summary:
-    "Principal AI/ML Engineer and Ph.D. computer scientist with 17+ years across Apple, Google DeepMind, Google and applied research, combining software engineering, foundation models, predictive ML, data engineering and distributed computing.",
+  intro:
+    "I build the systems engineers use to train, evaluate and serve foundation models. At Apple, Google DeepMind and Google, my work has ranged from recovering interrupted training runs to finding where multimodal models lose track of evidence.",
+  focus: ["Foundation-model infrastructure", "Distributed training", "Evaluation", "Speech & audio"],
 };
 
-export const about = {
-  statement:
-    "For seventeen years I’ve worked where raw signal becomes meaning — speech into text, tokens into voice, behaviour into prediction — and on the training, data and evaluation systems that let that work scale.",
-  paragraphs: [
-    "Today I’m a Principal Research Engineer at Apple, leading foundation-model engineering: reusable JAX and AXLearn components, distributed training on Cloud TPU, and the C++ streaming synthesis behind Siri Expressive Voices.",
-    "Before Apple I built evaluation infrastructure and long-context benchmarks for Gemini at Google DeepMind, and spent nine years at Google — much of it with Google Brain — on self-supervised speech pretraining, on-device recognition and simultaneous translation.",
-    "My path started in research: a Ph.D. at USC, where I built generative models of human motion for virtual characters at the Institute for Creative Technologies, and earlier work on predictive modelling and learning agents at Academia Sinica in Taipei.",
-  ],
-  principles: [
-    { title: "Reusable over one-off", body: "Shared components, dataset adapters and checkpoint compatibility so teams stop rebuilding experiment infrastructure." },
-    { title: "Measured, not assumed", body: "Versioned evaluation suites, human review, controlled benchmarks and error analysis before anything ships." },
-    { title: "Fast where it counts", body: "Inference engineered against real budgets — latency, memory, throughput — from Apple Silicon to GPU serving." },
-  ],
-};
+export const principles = [
+  { title: "Reusable over one-off", body: "Shared components, dataset contracts and checkpoint compatibility so teams stop rebuilding experiment infrastructure." },
+  { title: "Measured, not assumed", body: "Versioned evaluation suites, human review, controlled benchmarks and error analysis before anything ships." },
+  { title: "Fast where it counts", body: "Inference engineered against real budgets — latency, memory, throughput — from Apple silicon to GPU serving." },
+];
+
+export type Source = { label: string; href: string; note?: string };
 
 export type Role = {
   company: string;
@@ -191,152 +181,6 @@ export const experience: Role[] = [
   },
 ];
 
-export type Signature =
-  | "codebook"
-  | "mesh"
-  | "graph"
-  | "context"
-  | "gate"
-  | "quantizer"
-  | "beam"
-  | "monotonic"
-  | "motion";
-
-export type Project = {
-  id: string;
-  title: string;
-  org: string;
-  period: string;
-  kind: string;
-  areas: string[];
-  summary: string;
-  challenge: string;
-  metric?: { value: string; label: string };
-  tags: string[];
-  signature: Signature;
-};
-
-export const projects: Project[] = [
-  {
-    id: "expressive-voices",
-    areas: ["Speech & audio", "Inference"],
-    title: "Siri Expressive Voices — streaming synthesis",
-    org: "Apple",
-    period: "2024 – Present",
-    kind: "Speech generation · Inference",
-    summary:
-      "A C++ streaming synthesis engine that maps semantic tokens to RVQ acoustic codebooks through diffusion Transformers, tuned for Apple Silicon.",
-    challenge: "Generating expressive speech faster than real time on-device, with bounded memory for KV caches and AMX-optimised execution.",
-    metric: { value: "16×", label: "real-time generation (published benchmark)" },
-    tags: ["C++", "Diffusion Transformers", "KV Caching", "Apple AMX", "Speech & Audio AI"],
-    signature: "codebook",
-  },
-  {
-    id: "fm-infrastructure",
-    areas: ["Foundation models", "Infrastructure"],
-    title: "Foundation-model training infrastructure",
-    org: "Apple",
-    period: "2024 – Present",
-    kind: "Distributed training",
-    summary:
-      "Reusable JAX and AXLearn components plus distributed TPU workflows on GKE, provisioned with Terraform and checkpointed to sharded Cloud Storage.",
-    challenge: "Keeping large-model research reproducible and restartable while improving accelerator utilisation across teams.",
-    tags: ["JAX", "AXLearn", "XLA", "Cloud TPU", "Kubernetes", "Terraform"],
-    signature: "mesh",
-  },
-  {
-    id: "diagnostic-agents",
-    areas: ["Agents & retrieval", "Infrastructure"],
-    title: "Diagnostic agents & grounded assistants",
-    org: "Apple",
-    period: "2024 – Present",
-    kind: "Agents · Retrieval",
-    summary:
-      "LangGraph agents with MCP tool interfaces that investigate failed training runs, alongside RAG assistants grounded in versioned docs and experiment artifacts.",
-    challenge: "Making agents safe to trust: typed state, checkpoint recovery, bounded retries, human approvals and RAGAS-measured grounding.",
-    tags: ["LangGraph", "MCP", "LangChain", "FAISS", "FastAPI", "RAGAS", "MLflow"],
-    signature: "graph",
-  },
-  {
-    id: "gemini-long-context",
-    areas: ["Foundation models", "Evaluation"],
-    title: "Gemini 1.5 long-context benchmarks",
-    org: "Google DeepMind",
-    period: "2023 – 2024",
-    kind: "Evaluation · Benchmarks",
-    summary:
-      "Benchmarks with controlled evidence positions, timestamped media and distractor segments, measuring answer correctness and grounding as context grows.",
-    challenge: "Separating retrieval failures from reasoning failures across progressively larger multimodal contexts.",
-    tags: ["Gemini", "Model Evaluation", "Experiment Design", "Python"],
-    signature: "context",
-  },
-  {
-    id: "gemini-quality-gates",
-    areas: ["Evaluation", "Foundation models"],
-    title: "Multimodal evaluation & quality gates",
-    org: "Google DeepMind",
-    period: "2023 – 2024",
-    kind: "Evaluation infrastructure",
-    summary:
-      "Evaluation services and analytics for Gemini — FastAPI on Vertex AI, BigQuery error analysis and quality gates combining human review with LLM-as-judge.",
-    challenge: "Turning model comparisons into reproducible release-readiness decisions, with bias assessment and stratified error analysis.",
-    tags: ["FastAPI", "Vertex AI", "BigQuery", "LLM-as-Judge", "Human-in-the-Loop"],
-    signature: "gate",
-  },
-  {
-    id: "best-rq",
-    areas: ["Speech & audio", "Foundation models"],
-    title: "BEST-RQ pretraining for the Universal Speech Model",
-    org: "Google Brain",
-    period: "2014 – 2023",
-    kind: "Self-supervised learning",
-    summary:
-      "Self-supervised speech pretraining using fixed random-projection codebooks and masked prediction, with multilingual sampling on TPUs.",
-    challenge: "Scaling Conformer pretraining across languages without depending on a learned tokenizer.",
-    tags: ["TensorFlow", "Google TPU", "Conformer", "tf.data", "Speech & Audio AI"],
-    signature: "quantizer",
-  },
-  {
-    id: "on-device-asr",
-    areas: ["Speech & audio", "Inference"],
-    title: "Two-pass on-device speech recognition",
-    org: "Google",
-    period: "2014 – 2023",
-    kind: "Speech recognition · Edge",
-    summary:
-      "Streaming RNN-T beam search with LAS rescoring and C++ inference, evaluated for TensorFlow Lite deployment.",
-    challenge: "Balancing recognition accuracy against response latency and mobile memory through hypothesis pruning.",
-    tags: ["C++", "RNN-T", "TensorFlow Lite", "Speech & Audio AI"],
-    signature: "beam",
-  },
-  {
-    id: "simultaneous-mt",
-    areas: ["Language", "Inference"],
-    title: "Simultaneous machine translation",
-    org: "Google",
-    period: "2014 – 2023",
-    kind: "NLP · Streaming",
-    summary:
-      "Sequence-to-sequence models with monotonic attention that translate incrementally, compared against full-context baselines.",
-    challenge: "Trading translation quality against response latency and compute in streaming inference.",
-    tags: ["TensorFlow", "Transformers", "Streaming inference"],
-    signature: "monotonic",
-  },
-  {
-    id: "motion-synthesis",
-    areas: ["Research"],
-    title: "Generative motion for virtual characters",
-    org: "USC Institute for Creative Technologies",
-    period: "2009 – 2014",
-    kind: "Doctoral research",
-    summary:
-      "Conditional deep generative models that let virtual characters gesture with coherent variation, personalised through online preference learning.",
-    challenge: "Preserving the link between movement style and temporal structure while adapting to user feedback.",
-    tags: ["Deep Belief Networks", "Python", "MATLAB", "App Engine"],
-    signature: "motion",
-  },
-];
-
 export type SkillStage = {
   stage: string;
   verb: string;
@@ -389,23 +233,201 @@ export const skills: SkillStage[] = [
   },
 ];
 
-export const milestones = [
-  { value: "16×", label: "Real-time speech generation", context: "Published benchmark for Siri Expressive Voices streaming synthesis, Apple" },
-  { value: "17+", label: "Years in applied ML", context: "Apple · Google DeepMind · Google · USC ICT · Academia Sinica" },
-  { value: "Gemini", label: "1.5 long-context benchmarks", context: "Designed grounding benchmarks across progressively larger contexts, Google DeepMind" },
-  { value: "USM", label: "BEST-RQ self-supervised pretraining", context: "Designed for the Universal Speech Model, Google Brain" },
-  { value: "90%", label: "Prediction accuracy", context: "Account-inactivity prediction on a commercial online game, Academia Sinica" },
+export type Diagram = "training" | "evidence" | "bestrq" | "kvcache";
+
+export type Featured = {
+  id: string;
+  org: string;
+  title: string;
+  question: string;
+  contribution: string;
+  result: { label: string; value?: string; text: string; note?: string };
+  details: string[];
+  diagram: Diagram;
+  diagramNote: string;
+  sources: Source[];
+  stack: string[];
+};
+
+/** The four featured projects, in display order. */
+export const featured: Featured[] = [
+  {
+    id: "restartable-training",
+    org: "Apple",
+    title: "Making training experiments easier to restart",
+    question: "What should remain compatible when a model or dataset changes?",
+    contribution:
+      "I worked with research and infrastructure engineers to standardize Python, JAX and AXLearn interfaces for Apple’s 3B on-device model. I defined dataset contracts and checkpoint compatibility rules so engineers could reuse training components across experiments.",
+    result: {
+      label: "Result",
+      value: "47%",
+      text: "Experiment setup time fell by 47% within the workstream.",
+      note: "Measured on setup time within this workstream. Recovery time is a separate measure.",
+    },
+    details: [
+      "The shared layer covered reusable Python, JAX and AXLearn components for Transformer development, dataset adapters and checkpoint compatibility, so experiments stopped duplicating their own infrastructure.",
+      "Around it, I designed distributed training workflows with Docker, Kubernetes, GKE and Cloud TPU, using Terraform, JAX/XLA partitioning, mixed precision and sharded checkpoints to improve accelerator utilisation, restartability and reproducibility.",
+    ],
+    diagram: "training",
+    diagramNote: "Conceptual illustration. The AXLearn paper gives framework context; it does not report the internal metric above.",
+    sources: [{ label: "AXLearn: modular large-model training — Apple Machine Learning Research", href: "https://machinelearning.apple.com/research/axlearn", note: "Framework context" }],
+    stack: ["Python", "JAX", "AXLearn", "Cloud TPU", "Kubernetes", "Terraform"],
+  },
+  {
+    id: "gemini-evidence",
+    org: "Google DeepMind",
+    title: "Finding where Gemini loses evidence",
+    question: "Did the model miss the evidence or misinterpret it?",
+    contribution:
+      "I built a Python evaluation harness that paired media with reference transcripts and versioned model outputs. For Gemini 1.5, I moved timestamped evidence through long inputs and added distractors to pinpoint where retrieval and grounding broke down.",
+    result: {
+      label: "Outcome",
+      text: "Comparing media and transcript runs helped separate perception errors from reasoning failures.",
+    },
+    details: [
+      "The benchmarks controlled evidence position, timestamped media and distractor segments, and measured answer correctness and grounding across progressively larger contexts.",
+      "SQL, BigQuery and pandas analytics turned runs into error distributions, subgroup comparisons and reproducible quality reports. Quality gates combined human-in-the-loop review, LLM-as-judge comparisons, bias assessment and stratified error analysis to support release-readiness decisions.",
+    ],
+    diagram: "evidence",
+    diagramNote: "Illustrative example only. It shows the method, not real results or scores.",
+    sources: [
+      { label: "Gemini technical report — contributor list", href: "https://deepmind.google/gemini/gemini_1_report.pdf#page=63", note: "Team credit" },
+      { label: "Gemini 1.5 technical report (arXiv)", href: "https://arxiv.org/abs/2403.05530", note: "Context" },
+    ],
+    stack: ["Python", "Gemini", "BigQuery", "pandas", "FastAPI", "Vertex AI"],
+  },
+  {
+    id: "best-rq",
+    org: "Google",
+    title: "Simplifying multilingual pretraining with BEST-RQ",
+    question: "Can a model learn useful speech representations without training a separate quantizer?",
+    contribution:
+      "I implemented target generation and masked prediction for BEST-RQ using TensorFlow, tf.data and TPUs. Fixed random projections assigned targets without a learned quantizer, simplifying pretraining for multilingual Conformer models.",
+    result: {
+      label: "Scale",
+      value: "2B · 12M h",
+      text: "Google’s Universal Speech Model had 2 billion parameters and trained on 12 million hours of speech.",
+      note: "Both figures describe the Universal Speech Model program, not my individual contribution.",
+    },
+    details: [
+      "Targets come from a frozen random projection and a fixed random codebook: each speech frame is projected and assigned the nearest codebook entry. Nothing in that branch is trained.",
+      "The encoder sees masked inputs and learns to predict those target IDs at the masked frames. Combined with multilingual sampling, this scaled Conformer pretraining without depending on a learned tokenizer.",
+    ],
+    diagram: "bestrq",
+    diagramNote: "Conceptual illustration of the two branches.",
+    sources: [
+      { label: "BEST-RQ: self-supervised learning with random-projection quantizer (arXiv)", href: "https://arxiv.org/abs/2202.01855" },
+      { label: "Google USM: Universal Speech Model (arXiv)", href: "https://arxiv.org/abs/2303.01037" },
+      { label: "Universal Speech Model project site", href: "https://sites.research.google/usm/" },
+    ],
+    stack: ["TensorFlow", "tf.data", "TPU", "Conformer"],
+  },
+  {
+    id: "streaming-synthesis",
+    org: "Apple",
+    title: "Streaming audio under a memory budget",
+    question: "How do you keep memory bounded as the generated audio gets longer?",
+    contribution:
+      "I designed temporal and depth decoding components and optimized fixed-window KV caching in C++ for streaming synthesis. The decoder used diffusion Transformers and residual vector quantization to reconstruct audio from semantic tokens.",
+    result: {
+      label: "Team benchmark",
+      value: "≈16×",
+      text: "The system generated audio at approximately 16× real time with 21 MB of peak runtime memory on Apple silicon using AMX.",
+      note: "This measures generation speed. It does not measure the delay before playback starts.",
+    },
+    details: [
+      "A fixed attention window means the KV cache holds a bounded number of recent steps: as new audio is generated, the oldest entries leave the window, so memory stays flat however long the output runs.",
+      "Semantic tokens are mapped to residual-vector-quantized acoustic codebooks through diffusion Transformers, with execution optimised for Apple silicon AMX.",
+    ],
+    diagram: "kvcache",
+    diagramNote: "Conceptual illustration of a fixed-window cache.",
+    sources: [{ label: "Memory-efficient audio synthesis with diffusion Transformers — Apple Machine Learning Research", href: "https://machinelearning.apple.com/research/audio-synthesis-diffusion-transformers" }],
+    stack: ["C++", "Diffusion Transformers", "RVQ", "KV caching", "Apple AMX"],
+  },
+];
+
+/** Short engineering notes: first-person résumé accounts, internal systems kept schematic. */
+export const notes = [
+  {
+    title: "GPU serving",
+    body: "I compared batching, quantization and KV-cache behavior across PyTorch workloads served with vLLM and NVIDIA Triton. I used p95 latency to reveal trade-offs that average throughput could hide.",
+  },
+  {
+    title: "Engineering search",
+    body: "I built retrieval and evaluation components for an engineering assistant using LangChain, FAISS, FastAPI and RAGAS. Linking answers to versioned experiment artifacts gave engineers a way to check troubleshooting advice against the underlying run.",
+  },
+];
+
+export type Research = {
+  title: string;
+  href: string;
+  kind: "Paper" | "Patent" | "Patent application" | "Thesis" | "Talk" | "Research blog";
+  where: string;
+  /** Chapter slug the item belongs to. */
+  era: string;
+};
+
+/** Selected research, patents and talks. Featured-project sources are not repeated here. */
+export const research: Research[] = [
+  { kind: "Thesis", title: "Problem Decomposition and State Abstraction in Hierarchical Problem Solving", where: "M.S. thesis · National Tsing Hua University", href: "https://scholars.nthu.edu.tw/esploro/outputs/graduate/Problem-Decomposition-and-State-Abstraction-in/9957797986906774", era: "origins" },
+  { kind: "Paper", title: "How to Train Your Avatar", where: "USC Institute for Creative Technologies", href: "https://www.khoury.northeastern.edu/~marsella/publications/pdf/ChengIVA11.pdf", era: "motion" },
+  { kind: "Paper", title: "Gesture Generation with Low-Dimensional Embeddings", where: "USC Institute for Creative Technologies", href: "https://www.khoury.northeastern.edu/home/marsella/publications/pdf/Chiu_AAMAS14.pdf", era: "motion" },
+  { kind: "Paper", title: "Acting the Part", where: "USC Institute for Creative Technologies", href: "https://ict.usc.edu/research/publications/?auth=&limit=2&tgid=8&tsr=&type=&usr=&yr=", era: "motion" },
+  { kind: "Paper", title: "State-of-the-art Speech Recognition with Sequence-to-Sequence Models", where: "Google Research", href: "https://research.google/pubs/state-of-the-art-speech-recognition-with-sequence-to-sequence-models/", era: "listening" },
+  { kind: "Paper", title: "Monotonic Chunkwise Attention", where: "Google Research", href: "https://research.google/pubs/monotonic-chunkwise-attention/", era: "listening" },
+  { kind: "Paper", title: "Learning Hard Alignments with Variational Inference", where: "Google Research", href: "https://research.google/pubs/learning-hard-alignments-with-variational-inference/", era: "listening" },
+  { kind: "Paper", title: "Improving the Performance of Online Neural Transducer Models", where: "Google Research", href: "https://research.google/pubs/improving-the-performance-of-online-neural-transducer-models/", era: "listening" },
+  { kind: "Paper", title: "Bridging the Gap Between Streaming and Non-Streaming ASR Systems through Distillation of an Ensemble of Models", where: "Google Research", href: "https://research.google/pubs/bridging-the-gap-between-streaming-and-non-streaming-automatic-speechrecognition-systems-through-distillation-of-an-ensemble-of-models/", era: "listening" },
+  { kind: "Paper", title: "Dual-mode ASR: Unify and Improve Streaming ASR with Full-context Modeling", where: "Google Research", href: "https://research.google/pubs/dual-mode-asr-unify-and-improve-streaming-asr-with-full-context-modeling/", era: "listening" },
+  { kind: "Research blog", title: "Understanding Medical Conversations", where: "Google Research blog", href: "https://www.research.google/blog/understanding-medical-conversations/", era: "listening" },
+  { kind: "Patent", title: "Enhanced attention mechanisms", where: "US11210475B2", href: "https://patents.google.com/patent/US11210475B2", era: "listening" },
+  { kind: "Patent application", title: "Online sequence generation", where: "US20200151544A1", href: "https://patents.google.com/patent/US20200151544A1/en", era: "listening" },
+  { kind: "Patent", title: "Two-pass end-to-end speech recognition", where: "AU2020288565B2", href: "https://patents.google.com/patent/AU2020288565B2/en", era: "listening" },
+  { kind: "Talk", title: "Google-scale Deep Learning", where: "Seminar · Institute of Information Science, Academia Sinica (2015)", href: "https://www.iis.sinica.edu.tw/en/page/Events/data/DJ150075.html", era: "listening" },
+  { kind: "Paper", title: "Streaming encoder compression via latent-space distillation", where: "Apple Machine Learning Research", href: "https://machinelearning.apple.com/research/latent-space-distillation", era: "scale" },
+  { kind: "Paper", title: "Talking Turns — evaluating turn-taking", where: "Apple Machine Learning Research", href: "https://machinelearning.apple.com/research/talking-turns", era: "scale" },
+  { kind: "Paper", title: "SpeLangy — data-centric speech-language pretraining", where: "Apple Machine Learning Research", href: "https://machinelearning.apple.com/research/data-centric-lessons", era: "scale" },
 ];
 
 export const education = [
-  { degree: "Doctor of Philosophy", field: "Computer Science", school: "University of Southern California", place: "Los Angeles, California", years: "2009 – 2013" },
-  { degree: "Master of Science", field: "Computer Science", school: "National Tsing Hua University", place: "Hsinchu, Taiwan", years: "2005 – 2007" },
-  { degree: "Bachelor of Science", field: "Computer Science & Information Engineering", school: "National Cheng Kung University", place: "Tainan, Taiwan", years: "2001 – 2005" },
+  {
+    degree: "Ph.D.",
+    field: "Computer Science",
+    school: "University of Southern California",
+    place: "Los Angeles, California",
+    years: "2009 – 2013",
+    detail: "Research with Stacy Marsella on machine learning for nonverbal behavior and gesture generation.",
+    links: [
+      { label: "USC ICT publications", href: "https://ict.usc.edu/research/publications/?auth=&limit=25&tgid=5&tsr=&type=&usr=&yr=" },
+      { label: "Gesture generation with low-dimensional embeddings (PDF)", href: "https://www.khoury.northeastern.edu/home/marsella/publications/pdf/Chiu_AAMAS14.pdf" },
+    ],
+  },
+  {
+    degree: "M.S.",
+    field: "Computer Science",
+    school: "National Tsing Hua University",
+    place: "Hsinchu, Taiwan",
+    years: "2005 – 2007",
+    detail: "Thesis on hierarchical reinforcement learning: problem decomposition and state abstraction.",
+    links: [
+      { label: "Thesis record", href: "https://scholars.nthu.edu.tw/esploro/outputs/graduate/Problem-Decomposition-and-State-Abstraction-in/9957797986906774" },
+    ],
+  },
+  {
+    degree: "B.S.",
+    field: "Computer Science & Information Engineering",
+    school: "National Cheng Kung University",
+    place: "Tainan, Taiwan",
+    years: "2001 – 2005",
+    detail: "",
+    links: [{ label: "NCKU CSIE department", href: "https://www.csie.ncku.edu.tw/en/info/" }],
+  },
 ];
 
 /**
  * The story, told in chapters. Each chapter is its own page at /chapter/<slug>/.
- * `roles` are indices into `experience`, `projects` are project ids and `schools` are indices into `education`.
+ * `roles` are indices into `experience`, `featured` are featured-project ids and `schools` are indices into `education`.
+ * Research items appear in the chapter whose slug matches their `era`.
  */
 export type Chapter = {
   slug: string;
@@ -415,8 +437,7 @@ export type Chapter = {
   lede: string;
   roles?: number[];
   schools?: number[];
-  projects?: string[];
-  metric?: { value: string; label: string };
+  featured?: string[];
   kind?: "story" | "craft" | "epilogue";
 };
 
@@ -426,20 +447,18 @@ export const chapters: Chapter[] = [
     title: "Learning to predict",
     place: "Taiwan",
     years: "2001 – 2009",
-    lede: "Computer science at National Cheng Kung University and National Tsing Hua University, then a first research role at Academia Sinica in Taipei — predicting behaviour, imitating drivers and laying out comics.",
+    lede: "Computer science at National Cheng Kung University and National Tsing Hua University — where my thesis was on hierarchical reinforcement learning — then a first research role at Academia Sinica in Taipei.",
     schools: [2, 1],
     roles: [5],
-    metric: { value: "90%", label: "accuracy predicting account inactivity on a commercial online game" },
   },
   {
     slug: "motion",
     title: "Teaching characters to move",
     place: "Los Angeles",
     years: "2009 – 2014",
-    lede: "A Ph.D. at the University of Southern California, with research at the Institute for Creative Technologies on generative models of human motion — and a summer at Google putting machine learning into production.",
+    lede: "A Ph.D. at the University of Southern California, researching machine learning for nonverbal behavior and gesture generation with Stacy Marsella at the Institute for Creative Technologies — with a summer at Google putting machine learning into production.",
     schools: [0],
     roles: [3, 4],
-    projects: ["motion-synthesis"],
   },
   {
     slug: "listening",
@@ -448,8 +467,7 @@ export const chapters: Chapter[] = [
     years: "2014 – 2023",
     lede: "Nine years at Google, much of it with Google Brain: self-supervised pretraining for the Universal Speech Model, streaming on-device recognition and simultaneous translation.",
     roles: [2],
-    projects: ["best-rq", "on-device-asr", "simultaneous-mt"],
-    metric: { value: "9 yrs", label: "on speech, translation and ML infrastructure at Google" },
+    featured: ["best-rq"],
   },
   {
     slug: "measuring",
@@ -458,41 +476,31 @@ export const chapters: Chapter[] = [
     years: "2023 – 2024",
     lede: "Evaluation infrastructure and long-context benchmarks for Gemini — separating what a model failed to perceive from what it failed to reason about.",
     roles: [1],
-    projects: ["gemini-long-context", "gemini-quality-gates"],
+    featured: ["gemini-evidence"],
   },
   {
-    slug: "speaking",
-    title: "Machines that speak",
+    slug: "scale",
+    title: "Infrastructure for foundation models",
     place: "Apple",
     years: "2024 – Present",
-    lede: "Leading foundation-model engineering at Apple — from distributed JAX training on Cloud TPU to the C++ streaming synthesis behind Siri Expressive Voices.",
+    lede: "At Apple I work on the systems around foundation models: shared training interfaces for a 3B on-device model, distributed workflows on Cloud TPU, and streaming speech synthesis under a strict memory budget.",
     roles: [0],
-    projects: ["expressive-voices", "fm-infrastructure", "diagnostic-agents"],
-    metric: { value: "16×", label: "real-time speech generation (published benchmark)" },
+    featured: ["restartable-training", "streaming-synthesis"],
   },
   {
     slug: "craft",
     title: "The craft",
     place: "Across 17+ years",
     years: "2008 – Present",
-    lede: "Every model is a pipeline. These are the principles I work by and the seven stages I work across — from collecting raw data to architecting the systems that serve it.",
+    lede: "The principles I work by, two shorter engineering notes, and the tools I use across the pipeline — from collecting raw data to serving models.",
     kind: "craft",
   },
   {
     slug: "next",
-    title: "What listens next",
+    title: "What comes next",
     place: "Palo Alto, California",
     years: "Now",
-    lede: "I’m open to new opportunities in AI/ML engineering and technical leadership — foundation models, speech and audio, evaluation and ML infrastructure.",
+    lede: "I’m open to Principal AI/ML and software engineering roles — foundation-model infrastructure, distributed systems, evaluation, and speech and audio.",
     kind: "epilogue",
   },
 ];
-
-export const nav = [
-  { id: "about", label: "About" },
-  { id: "experience", label: "Experience" },
-  { id: "work", label: "Work" },
-  { id: "expertise", label: "Expertise" },
-  { id: "education", label: "Education" },
-  { id: "contact", label: "Contact" },
-] as const;

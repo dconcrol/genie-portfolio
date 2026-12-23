@@ -1,26 +1,23 @@
 ﻿import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
 import { person, site } from "@/content/profile";
-import { StoryShell } from "@/components/story/StoryShell";
+import { Shell } from "@/components/Shell";
 import "./globals.css";
-
-const geist = Geist({ variable: "--font-geist", subsets: ["latin"] });
-const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  title: { default: site.title, template: `%s · ${person.name}` },
+  title: { default: site.title, template: `%s · ${person.fullName}` },
   description: site.description,
-  applicationName: `${person.name} — Portfolio`,
-  authors: [{ name: person.name, url: person.linkedin }],
+  applicationName: `${person.fullName} — Portfolio`,
+  authors: [{ name: person.fullName, url: person.linkedin }],
   keywords: [
+    "Chung-Cheng Chiu",
     "Chris Chiu",
     "Principal AI/ML Engineer",
-    "Machine Learning Engineer",
-    "Foundation Models",
-    "Speech AI",
-    "Audio AI",
+    "Foundation models",
+    "Distributed systems",
+    "Model evaluation",
     "JAX",
+    "Speech synthesis",
     "Apple",
     "Google DeepMind",
     "Google Brain",
@@ -30,26 +27,23 @@ export const metadata: Metadata = {
     title: site.title,
     description: site.description,
     url: site.url,
-    siteName: person.name,
+    siteName: person.fullName,
   },
   twitter: { card: "summary_large_image", title: site.title, description: site.description },
   robots: { index: true, follow: true },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#05060a",
-  colorScheme: "dark",
+  themeColor: "#faf7f2",
+  colorScheme: "light",
 };
-
-const introScript = `try{if(sessionStorage.getItem("cc-intro-seen")||matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.dataset.intro="seen"}catch(e){}`;
 
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
-  name: person.name,
-  alternateName: person.fullName,
+  name: person.fullName,
+  alternateName: person.name,
   jobTitle: person.role,
-  email: `mailto:${person.email}`,
   address: { "@type": "PostalAddress", addressLocality: "Palo Alto", addressRegion: "CA", addressCountry: "US" },
   sameAs: [person.linkedin],
   alumniOf: [
@@ -62,18 +56,10 @@ const jsonLd = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="en"
-      suppressHydrationWarning
-      className={`${geist.variable} ${geistMono.variable} antialiased`}
-    >
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: introScript }} />
-      </head>
-      <body className="bg-ink text-paper">
+    <html lang="en">
+      <body className="bg-paper text-ink antialiased">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-        <StoryShell>{children}</StoryShell>
-        <div className="noise" aria-hidden />
+        <Shell>{children}</Shell>
       </body>
     </html>
   );
