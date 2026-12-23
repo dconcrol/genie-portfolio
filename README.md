@@ -55,7 +55,7 @@ Requires Node.js 20 or newer.
 
 ```bash
 npm install
-npm run dev          # http://localhost:3000
+npm run dev          # http://localhost:3100
 ```
 
 ## Production build
