@@ -1,10 +1,10 @@
-"use client";
+﻿"use client";
 
 import { AnimatePresence, motion } from "motion/react";
 import { useSyncExternalStore } from "react";
 import { micStore, startMic, stopMic } from "@/lib/signal";
 
-/** Lets visitors speak to the orb. Audio is analysed locally and never recorded or sent. */
+/** Lets visitors speak to the ring. Audio is analysed locally and never recorded or sent. */
 export function MicButton({ className = "", compact = false }: { className?: string; compact?: boolean }) {
   const state = useSyncExternalStore(micStore.subscribe, micStore.get, micStore.server);
   const live = state === "live";
@@ -13,7 +13,7 @@ export function MicButton({ className = "", compact = false }: { className?: str
 
   const note =
     state === "live"
-      ? "Listening — the orb reacts to your voice. Nothing is recorded or sent."
+      ? "Listening — the ring reacts to your voice. Nothing is recorded or sent."
       : state === "denied"
         ? "Microphone access was blocked. You can allow it in your browser settings."
         : state === "unsupported"
@@ -25,7 +25,7 @@ export function MicButton({ className = "", compact = false }: { className?: str
       <button
         onClick={toggle}
         aria-pressed={live}
-        aria-label={compact ? (live ? "Stop listening" : "Talk to the orb") : undefined}
+        aria-label={compact ? (live ? "Stop listening" : "Talk to the ring") : undefined}
         data-cursor={live ? "Stop" : "Speak"}
         className={`glass group inline-flex items-center gap-3 rounded-full text-sm transition-all duration-500 ${
           compact ? "h-11 px-4" : "px-5 py-3.5"
@@ -44,7 +44,7 @@ export function MicButton({ className = "", compact = false }: { className?: str
             />
           ))}
         </span>
-        {!compact && (state === "starting" ? "Requesting mic…" : live ? "Stop listening" : "Talk to the orb")}
+        {!compact && (state === "starting" ? "Requesting mic…" : live ? "Stop listening" : "Talk to the ring")}
       </button>
       <AnimatePresence>
         {note && !compact && (

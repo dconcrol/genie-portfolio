@@ -403,6 +403,91 @@ export const education = [
   { degree: "Bachelor of Science", field: "Computer Science & Information Engineering", school: "National Cheng Kung University", place: "Tainan, Taiwan", years: "2001 – 2005" },
 ];
 
+/**
+ * The story, told in chapters. Each chapter is its own page at /chapter/<slug>/.
+ * `roles` are indices into `experience`, `projects` are project ids and `schools` are indices into `education`.
+ */
+export type Chapter = {
+  slug: string;
+  title: string;
+  place: string;
+  years: string;
+  lede: string;
+  roles?: number[];
+  schools?: number[];
+  projects?: string[];
+  metric?: { value: string; label: string };
+  kind?: "story" | "craft" | "epilogue";
+};
+
+export const chapters: Chapter[] = [
+  {
+    slug: "origins",
+    title: "Learning to predict",
+    place: "Taiwan",
+    years: "2001 – 2009",
+    lede: "Computer science at National Cheng Kung University and National Tsing Hua University, then a first research role at Academia Sinica in Taipei — predicting behaviour, imitating drivers and laying out comics.",
+    schools: [2, 1],
+    roles: [5],
+    metric: { value: "90%", label: "accuracy predicting account inactivity on a commercial online game" },
+  },
+  {
+    slug: "motion",
+    title: "Teaching characters to move",
+    place: "Los Angeles",
+    years: "2009 – 2014",
+    lede: "A Ph.D. at the University of Southern California, with research at the Institute for Creative Technologies on generative models of human motion — and a summer at Google putting machine learning into production.",
+    schools: [0],
+    roles: [3, 4],
+    projects: ["motion-synthesis"],
+  },
+  {
+    slug: "listening",
+    title: "Machines that listen",
+    place: "Google · Google Brain",
+    years: "2014 – 2023",
+    lede: "Nine years at Google, much of it with Google Brain: self-supervised pretraining for the Universal Speech Model, streaming on-device recognition and simultaneous translation.",
+    roles: [2],
+    projects: ["best-rq", "on-device-asr", "simultaneous-mt"],
+    metric: { value: "9 yrs", label: "on speech, translation and ML infrastructure at Google" },
+  },
+  {
+    slug: "measuring",
+    title: "Measuring what models understand",
+    place: "Google DeepMind",
+    years: "2023 – 2024",
+    lede: "Evaluation infrastructure and long-context benchmarks for Gemini — separating what a model failed to perceive from what it failed to reason about.",
+    roles: [1],
+    projects: ["gemini-long-context", "gemini-quality-gates"],
+  },
+  {
+    slug: "speaking",
+    title: "Machines that speak",
+    place: "Apple",
+    years: "2024 – Present",
+    lede: "Leading foundation-model engineering at Apple — from distributed JAX training on Cloud TPU to the C++ streaming synthesis behind Siri Expressive Voices.",
+    roles: [0],
+    projects: ["expressive-voices", "fm-infrastructure", "diagnostic-agents"],
+    metric: { value: "16×", label: "real-time speech generation (published benchmark)" },
+  },
+  {
+    slug: "craft",
+    title: "The craft",
+    place: "Across 17+ years",
+    years: "2008 – Present",
+    lede: "Every model is a pipeline. These are the principles I work by and the seven stages I work across — from collecting raw data to architecting the systems that serve it.",
+    kind: "craft",
+  },
+  {
+    slug: "next",
+    title: "What listens next",
+    place: "Palo Alto, California",
+    years: "Now",
+    lede: "I’m open to new opportunities in AI/ML engineering and technical leadership — foundation models, speech and audio, evaluation and ML infrastructure.",
+    kind: "epilogue",
+  },
+];
+
 export const nav = [
   { id: "about", label: "About" },
   { id: "experience", label: "Experience" },

@@ -4,14 +4,13 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build && node scripts/flatten-prefetch.mjs",
     "start": "next start",
     "lint": "eslint",
     "preview": "npx --yes serve out",
     "autosync": "node scripts/autosync.mjs"
   },
   "dependencies": {
-    "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
     "@react-three/postprocessing": "^3.2.2",
     "lenis": "^1.3.32",

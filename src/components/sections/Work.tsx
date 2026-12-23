@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
@@ -10,7 +10,7 @@ import { Reveal, SectionHead } from "@/components/ui/Reveal";
 
 const ease = [0.16, 1, 0.3, 1] as const;
 
-function Card({ project, index, onOpen }: { project: Project; index: number; onOpen: () => void }) {
+export function Card({ project, index, onOpen }: { project: Project; index: number; onOpen: () => void }) {
   const ref = useRef<HTMLButtonElement>(null);
 
   const onMove = (e: PointerEvent<HTMLButtonElement>) => {
@@ -78,7 +78,7 @@ function Card({ project, index, onOpen }: { project: Project; index: number; onO
   );
 }
 
-function CaseModal({ project, onClose }: { project: Project; onClose: () => void }) {
+export function CaseModal({ project, onClose }: { project: Project; onClose: () => void }) {
   const closeRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     lockScroll(true);

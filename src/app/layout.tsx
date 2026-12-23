@@ -1,6 +1,7 @@
 ﻿import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { person, site } from "@/content/profile";
+import { StoryShell } from "@/components/story/StoryShell";
 import "./globals.css";
 
 const geist = Geist({ variable: "--font-geist", subsets: ["latin"] });
@@ -8,7 +9,7 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  title: site.title,
+  title: { default: site.title, template: `%s · ${person.name}` },
   description: site.description,
   applicationName: `${person.name} — Portfolio`,
   authors: [{ name: person.name, url: person.linkedin }],
@@ -24,7 +25,6 @@ export const metadata: Metadata = {
     "Google DeepMind",
     "Google Brain",
   ],
-  alternates: { canonical: "/" },
   openGraph: {
     type: "profile",
     title: site.title,
@@ -72,7 +72,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="bg-ink text-paper">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-        {children}
+        <StoryShell>{children}</StoryShell>
         <div className="noise" aria-hidden />
       </body>
     </html>

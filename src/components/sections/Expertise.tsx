@@ -29,13 +29,6 @@ function Marquee() {
 }
 
 export function Expertise() {
-  const [active, setActive] = useState(0);
-  const stage = skills[active];
-  const select = (i: number) => {
-    if (i !== active) pulse(0.35);
-    setActive(i);
-  };
-
   return (
     <section id="expertise" className="relative overflow-hidden px-5 py-28 md:px-10 md:py-40" aria-labelledby="expertise-title">
       <div id="expertise-title">
@@ -47,7 +40,22 @@ export function Expertise() {
           intro="Every model is a pipeline. These are the seven stages I work across — from collecting raw data to architecting the systems that serve it. Select a stage to see the tools."
         />
       </div>
+      <SignalChain />
+    </section>
+  );
+}
 
+/** Tool marquee plus the seven-stage tab set. */
+export function SignalChain() {
+  const [active, setActive] = useState(0);
+  const stage = skills[active];
+  const select = (i: number) => {
+    if (i !== active) pulse(0.35);
+    setActive(i);
+  };
+
+  return (
+    <>
       <div className="mt-14">
         <Marquee />
       </div>
@@ -94,7 +102,7 @@ export function Expertise() {
               <motion.div
                 key={stage.stage}
                 initial={{ opacity: 0, y: 14, filter: "blur(6px)" }}
-                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                animate={{ opacity: 1, y: 0, filter: "blur(0px)", transitionEnd: { filter: "none" } }}
                 exit={{ opacity: 0, y: -8, filter: "blur(4px)" }}
                 transition={{ duration: 0.45, ease }}
                 className="grid gap-6 md:grid-cols-12"
@@ -121,6 +129,6 @@ export function Expertise() {
           </div>
         </div>
       </Reveal>
-    </section>
+    </>
   );
 }

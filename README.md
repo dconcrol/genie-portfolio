@@ -2,21 +2,23 @@
 
 Personal portfolio of **Chris Chiu, Principal AI/ML Engineer** (Apple · Google DeepMind · Google Brain).
 
-**Concept: “Signal → Meaning.”** Chris's career is about machines that listen, speak and reason, so the whole
-site is built around a living, audio-reactive 3D object:
+**Concept: “Signal → Meaning.”** Chris's career is told as a story in chapters, each on its own page, around a
+living, audio-reactive 3D ring:
 
-- **The orb.** A real-time WebGL scene behind the page: an iridescent sphere whose surface is displaced by GLSL
-  noise, wrapped in an eight-band particle “spectrum”, with bloom. It moves through the page as you scroll, settling
-  into open space beside each section.
-- **Talk to the orb.** Visitors can switch on their microphone and the orb and spectrum react to their voice. Audio is
-  analysed locally with the Web Audio API and is never recorded or sent. Without the mic, a synthetic speech-like
-  signal keeps it breathing.
-- **Explore in 3D.** An immersive mode inspired by [pietecx.net](https://www.pietecx.net/): the camera pulls back, the
-  sections become nodes orbiting the orb, and each opens a summary card that links into the full section. Keyboard
-  arrows cycle nodes, Esc returns to the classic view, and `/#explore` deep-links into it.
-- **Classic portfolio.** A recruiter-friendly single page in frosted-glass panels: a bento overview with the résumé's
-  figures (About), a career band chart and scroll-drawn timeline (Experience), filterable 3D-tilt case cards with
-  procedural diagrams and a case-study modal (Work), an interactive signal chain (Expertise), Education and Contact.
+- **Chapters, not a single page.** A prologue (`/`) and seven chapter pages (`/chapter/<slug>/`): Learning to predict
+  (Taiwan), Teaching characters to move (Los Angeles), Machines that listen (Google · Google Brain), Measuring what
+  models understand (Google DeepMind), Machines that speak (Apple), The craft, and What listens next (contact). Each
+  chapter opens with a full-screen title scene, then tells the roles as numbered story beats, then shows that chapter's
+  case files, and ends with a “Next chapter” card.
+- **Transitions.** Moving between chapters fades the page while the ring rushes past the camera, then the next chapter
+  rises in. A chapter dock (bottom) shows progress and Previous/Next; ← and → keys also turn the page.
+- **The ring.** A persistent WebGL scene in the root layout: a glowing spectral torus, a soft glow tube, an eight-band
+  particle halo, two hairline orbit rings and bloom. Each chapter gives it its own pose and colour, and it recedes as
+  you read.
+- **Talk to the ring.** Visitors can switch on their microphone and the ring ripples with their voice. Audio is analysed
+  locally with the Web Audio API and is never recorded or sent.
+- **Résumé at a glance (`/summary/`).** The recruiter-friendly single page — overview, timeline, filterable case files,
+  skills, education and contact — linked from the top bar on every page.
 
 Palette: ink `#05060a`, paper `#edf0f7`, with a spectral cyan → violet → pink accent (`#67e8f9`, `#a78bfa`, `#f0abfc`).
 Type: Geist (display and text), Geist Mono (labels).
@@ -42,9 +44,9 @@ updates.
 | To change… | Edit |
 | --- | --- |
 | Résumé download | Replace `public/resume/Chris-Chiu-Resume.pdf` and `.docx` |
-| Explore-mode cards | `SPOTS` in `src/components/sections/Explore.tsx` |
-| Orb position per section | `TARGETS` in `src/components/three/Scene.tsx` |
-| Orb look | `src/components/three/shaders.ts` |
+| Chapters (order, titles, ledes, which roles/projects appear) | `chapters` in `profile.ts` |
+| Ring pose and colour per chapter | `POSES` in `src/components/three/Scene.tsx` |
+| Ring look | `src/components/three/shaders.ts` |
 | Colours / fonts | `src/app/globals.css` (`@theme`) and `src/app/layout.tsx` |
 | SEO metadata | `site` in `profile.ts`, plus `src/app/layout.tsx` |
 | Project diagrams | `src/components/visual/Signature.tsx` |
@@ -101,18 +103,21 @@ Two ways to keep GitHub in sync:
 
 ## Accessibility and performance
 
-- Semantic landmarks, a skip link, modal dialogs for Explore mode and case studies (Esc to close, focus returned),
-  ARIA states on toggles, tabs and filters, and visible focus rings. The 3D layer is decorative and hidden from
-  assistive technology outside Explore mode.
-- `prefers-reduced-motion` turns off the intro, smooth scrolling and the orb animation (the scene renders on demand).
-- The 3D scene is code-split and loaded client-side. Phones get lighter geometry, fewer particles and no bloom, and
-  the orb recedes behind content sections so text stays readable.
+- Every chapter is a real, crawlable page with its own title, description and canonical URL; chapter links are
+  ordinary links, so middle-click and no-JavaScript navigation still work.
+- Semantic landmarks, a skip link, a modal dialog for case studies (Esc to close, focus returned), ARIA states on
+  toggles, tabs and filters, `aria-current` in the chapter dock, and visible focus rings. The 3D layer is decorative
+  and hidden from assistive technology.
+- `prefers-reduced-motion` turns off the intro, smooth scrolling, the chapter fly-through and the ring animation.
+- The 3D scene is code-split and loaded client-side. Phones get lighter geometry, fewer particles and no bloom.
+- `scripts/flatten-prefetch.mjs` runs after `next build` and copies the exported route-prefetch files to the flat
+  names the router requests, so prefetching works on static hosts.
 - The custom cursor only runs on fine pointers.
 - The site is fully static, so it can be served from any CDN. JSON-LD `Person` schema, Open Graph image, sitemap and
   robots files are generated at build time.
 
 ## Credits
 
-- The orb, particles and project diagrams are generated in code; no third-party images are used.
+- The ring, particles and project diagrams are generated in code; no third-party images are used.
 - Simplex noise in the shaders is based on the Ashima Arts / Stefan Gustavson implementation (MIT licence).
 - Fonts are from Google Fonts under the SIL Open Font License.

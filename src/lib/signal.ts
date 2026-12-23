@@ -2,18 +2,19 @@
  * Shared, mutable state read by the WebGL scene every frame. Kept outside React
  * so DOM events (scroll, hover, microphone) can drive the scene without renders.
  */
-export type SceneSection = "top" | "about" | "experience" | "work" | "expertise" | "education" | "contact";
-
 export const scene = {
-  section: "top" as SceneSection,
-  /** 0..1, smoothed loudness the orb reacts to. */
+  /** Key of the current page: "prologue", a chapter slug, or "summary". */
+  page: "prologue",
+  /** 0..1, how far the reader has scrolled past the first screen of the page. */
+  depth: 0,
+  /** Target for the fly-through transition between chapters (0 = idle, 1 = leaving). */
+  warp: 0,
+  /** 0..1, smoothed loudness the ring reacts to. */
   level: 0,
-  /** 8 band energies (0..1) for the particle spectrum. */
+  /** 8 band energies (0..1) for the particle halo. */
   bands: new Float32Array(8),
   /** Extra energy injected by UI interactions (hover, clicks). */
   boost: 0,
-  explore: false,
-  exploreFocus: -1,
   mic: false,
   pointer: { x: 0, y: 0 },
 };

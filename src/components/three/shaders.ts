@@ -45,75 +45,89 @@ float snoise(vec3 v){
 }
 `;
 
-export const orbVertex = /* glsl */ `
-uniform float uTime;
-uniform float uLevel;
-varying vec3 vNormal;
-varying vec3 vView;
-varying float vDisp;
-${simplex3}
-
-float field(vec3 p){
-  float slow = snoise(p * 1.1 + vec3(uTime * 0.18));
-  float fast = snoise(p * 3.2 - vec3(uTime * 0.6)) * 0.35;
-  return slow * (0.16 + uLevel * 0.42) + fast * (0.05 + uLevel * 0.25);
-}
-
-void main(){
-  vec3 p = position;
-  float d = field(normalize(p));
-  vec3 displaced = p + normal * d;
-
-  // Approximate the displaced normal from two neighbouring samples.
-  vec3 t = normalize(cross(normal, vec3(0.0, 1.0, 0.0001)));
-  vec3 b = normalize(cross(normal, t));
-  float e = 0.02;
-  vec3 pt = normalize(p + t * e); vec3 pb = normalize(p + b * e);
-  vec3 dt = pt + pt * field(pt) - displaced;
-  vec3 db = pb + pb * field(pb) - displaced;
-  vec3 n = normalize(cross(dt, db));
-  if (dot(n, normal) < 0.0) n = -n;
-
-  vDisp = d;
-  vec4 mv = modelViewMatrix * vec4(displaced, 1.0);
-  vView = normalize(-mv.xyz);
-  vNormal = normalize(normalMatrix * n);
-  gl_Position = projectionMatrix * mv;
-}
-`;
-
-export const orbFragment = /* glsl */ `
-uniform float uTime;
-uniform float uLevel;
-uniform float uTint;
-varying vec3 vNormal;
-varying vec3 vView;
-varying float vDisp;
-
+const spectral = /* glsl */ `
 vec3 spectral(float t){
   vec3 cyan = vec3(0.40, 0.91, 0.98);
   vec3 violet = vec3(0.56, 0.42, 0.98);
   vec3 pink = vec3(0.94, 0.55, 0.96);
   return t < 0.5 ? mix(cyan, violet, t * 2.0) : mix(violet, pink, (t - 0.5) * 2.0);
 }
+`;
+
+/** Torus in the XY plane; uv.x runs around the ring. Ripples outward with sound. */
+export const ringVertex = /* glsl */ `
+uniform float uTime;
+uniform float uLevel;
+uniform float uBands[8];
+varying vec2 vUv;
+varying vec3 vNormal;
+varying vec3 vView;
+varying float vWave;
+${simplex3}
 
 void main(){
-  float fres = pow(1.0 - max(dot(vNormal, vView), 0.0), 2.4);
-  vec3 light = normalize(vec3(-0.4, 0.8, 0.6));
-  float diff = max(dot(vNormal, light), 0.0);
-  float bands = 0.5 + 0.5 * sin(vDisp * 14.0 + uTime * 0.8 + vNormal.y * 3.0);
-  float hue = fract(0.15 + fres * 0.6 + vDisp * 1.6 + uTint * 0.35 + bands * 0.12);
-  vec3 col = spectral(hue);
-  vec3 base = vec3(0.02, 0.025, 0.05) + col * (0.08 + diff * 0.22);
-  vec3 rim = col * fres * (1.4 + uLevel * 1.6);
-  vec3 c = base + rim + col * smoothstep(0.15, 0.6, vDisp) * (0.35 + uLevel * 0.6);
-  gl_FragColor = vec4(c, 1.0);
+  float a = uv.x * 6.2831853;
+  vec3 radial = normalize(vec3(position.xy, 0.0));
+  int bi = int(mod(floor(uv.x * 16.0), 8.0));
+  float energy = uBands[bi];
+  float n = snoise(vec3(cos(a) * 1.3, sin(a) * 1.3, uTime * 0.22));
+  float wave = n * (0.006 + uLevel * 0.05) + energy * (0.008 + uLevel * 0.04) * sin(a * 12.0 + uTime * 2.0);
+  vec3 p = position + radial * wave + vec3(0.0, 0.0, n * 0.015);
+  vWave = wave;
+  vUv = uv;
+  vec4 mv = modelViewMatrix * vec4(p, 1.0);
+  vView = normalize(-mv.xyz);
+  vNormal = normalize(normalMatrix * normal);
+  gl_Position = projectionMatrix * mv;
 }
 `;
 
-export const particlesVertex = /* glsl */ `
+export const ringFragment = /* glsl */ `
+uniform float uTime;
+uniform float uLevel;
+uniform float uTint;
+varying vec2 vUv;
+varying vec3 vNormal;
+varying vec3 vView;
+varying float vWave;
+${spectral}
+
+void main(){
+  float t = fract(vUv.x + uTime * 0.03 + uTint * 0.5);
+  vec3 col = spectral(abs(t * 2.0 - 1.0));
+  float pulse = pow(0.5 + 0.5 * sin((vUv.x * 3.0 - uTime * 0.3) * 6.2831853), 14.0);
+  float face = max(dot(vNormal, vView), 0.0);
+  vec3 c = col * (0.42 + face * 0.4) + mix(col, vec3(1.0), 0.5) * pulse * 0.55 + col * abs(vWave) * 6.0;
+  gl_FragColor = vec4(c * (1.0 + uLevel * 0.6), 1.0);
+}
+`;
+
+/** Soft glow: a fat transparent tube, brightest along the ring's centre line. */
+export const glowFragment = /* glsl */ `
+uniform float uTime;
+uniform float uLevel;
+uniform float uTint;
+uniform float uStrength;
+varying vec2 vUv;
+varying vec3 vNormal;
+varying vec3 vView;
+varying float vWave;
+${spectral}
+
+void main(){
+  float t = fract(vUv.x + uTime * 0.03 + uTint * 0.5);
+  vec3 col = spectral(abs(t * 2.0 - 1.0));
+  float face = max(dot(vNormal, vView), 0.0);
+  float a = pow(face, 3.0) * uStrength * (1.0 + uLevel * 1.5);
+  gl_FragColor = vec4(col, a);
+}
+`;
+
+/** Particles orbiting the ring in eight bands that swell with their band's energy. */
+export const haloVertex = /* glsl */ `
 uniform float uTime;
 uniform float uBands[8];
+uniform float uRadius;
 uniform float uSpread;
 uniform float uPixel;
 attribute float aBand;
@@ -125,33 +139,28 @@ varying float vAlpha;
 void main(){
   int bi = int(aBand);
   float energy = uBands[bi];
-  float ring = (1.7 + aBand * 0.28) * uSpread;
-  float r = ring + energy * (0.55 + aBand * 0.05) * sin(aAngle * (3.0 + aBand) + uTime * (0.6 + aBand * 0.1)) + aJitter * 0.08;
-  float a = aAngle + uTime * (0.03 + aBand * 0.006) * (mod(aBand, 2.0) * 2.0 - 1.0);
-  vec3 p = vec3(cos(a) * r, sin(a) * r * 0.32, sin(a) * r);
-  // Tilt each band slightly so the rings read as a 3D spectrum.
-  float tilt = (aBand - 3.5) * 0.09;
-  p.yz = mat2(cos(tilt), -sin(tilt), sin(tilt), cos(tilt)) * p.yz;
-  p.y += aJitter * 0.05 + energy * 0.15 * sin(aAngle * 7.0 + uTime);
-
+  float dir = mod(aBand, 2.0) * 2.0 - 1.0;
+  float a = aAngle + uTime * (0.025 + aBand * 0.004) * dir;
+  float r = uRadius + aJitter * (0.1 + aBand * 0.035) * uSpread
+    + energy * 0.3 * sin(aAngle * (3.0 + aBand) + uTime * (0.6 + aBand * 0.1));
+  float z = (fract(aJitter * 91.7 + aBand * 0.37) - 0.5) * 0.5 * uSpread;
+  vec3 p = vec3(cos(a) * r, sin(a) * r, z);
   vec4 mv = modelViewMatrix * vec4(p, 1.0);
   gl_Position = projectionMatrix * mv;
-  gl_PointSize = uPixel * (1.4 + energy * 2.2) * (6.0 / -mv.z);
+  gl_PointSize = uPixel * (1.3 + energy * 2.4) * (6.0 / -mv.z);
   vBand = aBand / 7.0;
-  vAlpha = 0.35 + energy * 0.9;
+  vAlpha = 0.3 + energy * 0.9;
 }
 `;
 
-export const particlesFragment = /* glsl */ `
+export const haloFragment = /* glsl */ `
 varying float vBand;
 varying float vAlpha;
+${spectral}
 void main(){
   float d = length(gl_PointCoord - 0.5);
   float a = smoothstep(0.5, 0.0, d);
-  vec3 cyan = vec3(0.40, 0.91, 0.98);
-  vec3 violet = vec3(0.65, 0.55, 0.98);
-  vec3 pink = vec3(0.94, 0.67, 0.99);
-  vec3 c = vBand < 0.5 ? mix(cyan, violet, vBand * 2.0) : mix(violet, pink, (vBand - 0.5) * 2.0);
-  gl_FragColor = vec4(c, a * vAlpha);
+  gl_FragColor = vec4(spectral(vBand), a * vAlpha);
 }
 `;
+

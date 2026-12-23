@@ -3,14 +3,13 @@
 import { useState } from "react";
 import { person } from "@/content/profile";
 import { asset } from "@/lib/asset";
-import { scrollToId } from "@/lib/scroll";
 import { Reveal, SectionLabel, SplitLines } from "@/components/ui/Reveal";
 import { Tile } from "@/components/ui/Tile";
 import { MicButton } from "@/components/ui/MicButton";
 
-export function Contact() {
+/** Email, copy, résumé downloads and the microphone toggle. */
+export function ContactActions({ center = true }: { center?: boolean }) {
   const [copied, setCopied] = useState(false);
-
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(person.email);
@@ -21,13 +20,73 @@ export function Contact() {
     }
   };
 
+  return (
+    <>
+      <Reveal delay={0.2} className={`mt-10 flex flex-wrap items-center gap-3 ${center ? "justify-center" : ""}`}>
+        <a
+          href={`mailto:${person.email}`}
+          data-cursor="Write"
+          className="group inline-flex items-center gap-3 rounded-full bg-paper px-7 py-4 text-sm font-semibold text-ink shadow-[0_0_40px_-8px_rgba(103,232,249,0.6)] transition-transform duration-500 hover:scale-[1.03]"
+        >
+          Email me <span className="transition-transform group-hover:translate-x-1">→</span>
+        </a>
+        <button onClick={copy} className="glass rounded-full px-6 py-4 text-sm font-medium transition-colors hover:!border-white/25" aria-live="polite">
+          {copied ? "Copied ✓" : "Copy email"}
+        </button>
+        <a href={asset(person.resumePdf)} download className="glass rounded-full px-6 py-4 text-sm font-medium transition-colors hover:!border-white/25">
+          Résumé · PDF ↓
+        </a>
+        <a href={asset(person.resumeDocx)} download className="px-2 text-sm text-paper-dim underline decoration-paper/30 underline-offset-4 hover:text-paper">
+          or DOCX
+        </a>
+      </Reveal>
+      <Reveal delay={0.25} className="mt-6">
+        <MicButton />
+      </Reveal>
+    </>
+  );
+}
+
+export function ContactChannels() {
   const channels = [
     { k: "Email", v: person.email, href: `mailto:${person.email}` },
     { k: "LinkedIn", v: person.linkedinLabel, href: person.linkedin, external: true },
     { k: "Phone", v: person.phone, href: `tel:${person.phoneHref}` },
     { k: "Location", v: person.location },
   ];
+  return (
+    <dl className="mx-auto mt-20 grid max-w-6xl gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      {channels.map((c, i) => (
+        <Tile key={c.k} delay={i * 0.05} className="!p-6">
+          <dt className="eyebrow">{c.k}</dt>
+          <dd className="mt-3 break-words text-lg">
+            {c.href ? (
+              <a href={c.href} {...(c.external ? { target: "_blank", rel: "noreferrer" } : {})} className="transition-colors hover:text-signal">
+                {c.v}
+                {c.external && <span className="sr-only"> (opens in a new tab)</span>}
+              </a>
+            ) : (
+              c.v
+            )}
+          </dd>
+        </Tile>
+      ))}
+    </dl>
+  );
+}
 
+export function Footer() {
+  return (
+    <footer className="mx-auto mt-28 flex max-w-6xl flex-col gap-2 border-t border-line pb-28 pt-6 text-sm text-muted md:flex-row md:justify-between">
+      <p>
+        © {new Date().getFullYear()} {person.name}. {person.role}.
+      </p>
+      <p>Every fact on this site comes from my résumé.</p>
+    </footer>
+  );
+}
+
+export function Contact() {
   return (
     <section id="contact" className="relative overflow-hidden px-5 pb-8 pt-28 md:px-10 md:pt-44" aria-labelledby="contact-title">
       <div className="mx-auto flex max-w-5xl flex-col items-center text-center">
@@ -48,56 +107,10 @@ export function Contact() {
             evaluation and ML infrastructure. Email is the fastest way to reach me.
           </p>
         </Reveal>
-
-        <Reveal delay={0.2} className="mt-10 flex flex-wrap items-center justify-center gap-3">
-          <a
-            href={`mailto:${person.email}`}
-            data-cursor="Write"
-            className="group inline-flex items-center gap-3 rounded-full bg-paper px-7 py-4 text-sm font-semibold text-ink shadow-[0_0_40px_-8px_rgba(103,232,249,0.6)] transition-transform duration-500 hover:scale-[1.03]"
-          >
-            Email me <span className="transition-transform group-hover:translate-x-1">→</span>
-          </a>
-          <button onClick={copy} className="glass rounded-full px-6 py-4 text-sm font-medium transition-colors hover:!border-white/25" aria-live="polite">
-            {copied ? "Copied ✓" : "Copy email"}
-          </button>
-          <a href={asset(person.resumePdf)} download className="glass rounded-full px-6 py-4 text-sm font-medium transition-colors hover:!border-white/25">
-            Résumé · PDF ↓
-          </a>
-          <a href={asset(person.resumeDocx)} download className="px-2 text-sm text-paper-dim underline decoration-paper/30 underline-offset-4 hover:text-paper">
-            or DOCX
-          </a>
-        </Reveal>
-        <Reveal delay={0.25} className="mt-6">
-          <MicButton />
-        </Reveal>
+        <ContactActions />
       </div>
-
-      <dl className="mx-auto mt-20 grid max-w-6xl gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {channels.map((c, i) => (
-          <Tile key={c.k} delay={i * 0.05} className="!p-6">
-            <dt className="eyebrow">{c.k}</dt>
-            <dd className="mt-3 break-words text-lg">
-              {c.href ? (
-                <a href={c.href} {...(c.external ? { target: "_blank", rel: "noreferrer" } : {})} className="transition-colors hover:text-signal">
-                  {c.v}
-                  {c.external && <span className="sr-only"> (opens in a new tab)</span>}
-                </a>
-              ) : (
-                c.v
-              )}
-            </dd>
-          </Tile>
-        ))}
-      </dl>
-
-      <footer className="mx-auto mt-28 flex max-w-6xl flex-col gap-4 border-t border-line pt-6 text-sm text-muted md:flex-row md:items-center md:justify-between">
-        <p>
-          © {new Date().getFullYear()} {person.name}. {person.role}.
-        </p>
-        <button onClick={() => scrollToId("top")} className="self-start hover:text-paper md:self-auto">
-          Back to top ↑
-        </button>
-      </footer>
+      <ContactChannels />
+      <Footer />
     </section>
   );
 }

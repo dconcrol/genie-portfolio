@@ -1,32 +1,26 @@
 ﻿"use client";
 
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Html } from "@react-three/drei";
 import { Bloom, EffectComposer } from "@react-three/postprocessing";
 import { useMemo, useRef } from "react";
 import * as THREE from "three";
-import { scene, updateSignal, type SceneSection } from "@/lib/signal";
-import { orbFragment, orbVertex, particlesFragment, particlesVertex } from "./shaders";
+import { scene, updateSignal } from "@/lib/signal";
+import { glowFragment, haloFragment, haloVertex, ringFragment, ringVertex } from "./shaders";
 
-type Target = { x: number; y: number; z: number; s: number; spread: number; tint: number };
+/** Pose of the ring on each page. x/y/z position, s scale, rx/ry tilt (radians), tint shifts the colour. */
+type Pose = { x: number; y: number; z: number; s: number; rx: number; ry: number; tint: number; my: number };
 
-/** Where the orb sits for each section on wide screens. */
-const TARGETS: Record<SceneSection, Target> = {
-  top: { x: 1.75, y: 0.05, z: 0, s: 1.15, spread: 1, tint: 0 },
-  about: { x: 3.6, y: 1.3, z: -3, s: 0.85, spread: 0.9, tint: 0.15 },
-  experience: { x: -3.9, y: 0.5, z: -3.5, s: 0.8, spread: 0.85, tint: 0.3 },
-  work: { x: 0, y: 0, z: -7, s: 1.4, spread: 1.4, tint: 0.45 },
-  expertise: { x: 3.5, y: -1, z: -3, s: 0.9, spread: 1.55, tint: 0.6 },
-  education: { x: -3.5, y: 1, z: -3, s: 0.75, spread: 0.9, tint: 0.75 },
-  contact: { x: 0, y: -2.9, z: -1, s: 1.2, spread: 1.15, tint: 0.9 },
+const POSES: Record<string, Pose> = {
+  prologue: { x: 0, y: 0.05, z: 0, s: 1.25, rx: 0.12, ry: 0, tint: 0, my: 0.15 },
+  origins: { x: 2.3, y: 0.1, z: -0.4, s: 0.95, rx: 0.45, ry: -0.75, tint: 0.12, my: 1.35 },
+  motion: { x: 2.3, y: 0, z: -0.4, s: 0.95, rx: 1.05, ry: 0.35, tint: 0.26, my: 1.35 },
+  listening: { x: 2.4, y: 0.1, z: -0.4, s: 1, rx: 0.2, ry: -1.05, tint: 0.4, my: 1.35 },
+  measuring: { x: 2.3, y: 0, z: -0.4, s: 0.95, rx: 1.3, ry: -0.2, tint: 0.55, my: 1.35 },
+  speaking: { x: 2.3, y: 0.05, z: -0.4, s: 1, rx: 0.35, ry: 0.8, tint: 0.7, my: 1.35 },
+  craft: { x: 2.3, y: 0, z: -0.4, s: 0.95, rx: 0.9, ry: -0.9, tint: 0.85, my: 1.35 },
+  next: { x: 0, y: 0.05, z: 0, s: 1.3, rx: 0.08, ry: 0, tint: 1, my: 0.2 },
+  summary: { x: 0, y: 0, z: -5, s: 1.5, rx: 1.15, ry: 0, tint: 0.5, my: 0 },
 };
-
-/** Mobile keeps the orb centred: above the copy in the hero, a glow behind it elsewhere. */
-const MOBILE_Y: Record<SceneSection, number> = {
-  top: 1.35, about: 0, experience: 0, work: 0, expertise: 0, education: 0, contact: -2.6,
-};
-
-export type ExploreNode = { id: string; label: string };
 
 /** Deterministic PRNG (mulberry32) so particle layouts stay stable across renders. */
 function seeded(seed: number) {
@@ -39,65 +33,132 @@ function seeded(seed: number) {
   };
 }
 
-function Orb({ detail }: { detail: number }) {
-  const mat = useRef<THREE.ShaderMaterial>(null);
-  const uniforms = useMemo(() => ({ uTime: { value: 0 }, uLevel: { value: 0 }, uTint: { value: 0 } }), []);
-  useFrame((state) => {
-    if (!mat.current) return;
-    mat.current.uniforms.uTime.value = state.clock.elapsedTime;
-    mat.current.uniforms.uLevel.value = scene.level;
-  });
-  return (
-    <mesh name="orb" rotation={[0.3, 0, 0]}>
-      <icosahedronGeometry args={[1, detail]} />
-      <shaderMaterial ref={mat} vertexShader={orbVertex} fragmentShader={orbFragment} uniforms={uniforms} />
-    </mesh>
+const RADIUS = 1.5;
+
+function useRingUniforms(extra: Record<string, { value: unknown }> = {}) {
+  return useMemo(
+    () => ({
+      uTime: { value: 0 },
+      uLevel: { value: 0 },
+      uTint: { value: 0 },
+      uBands: { value: new Array(8).fill(0) },
+      ...extra,
+    }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
   );
 }
 
-function Spectrum({ count, pixel }: { count: number; pixel: number }) {
-  const mat = useRef<THREE.ShaderMaterial>(null);
+function Halo({ count, pixel }: { count: number; pixel: number }) {
   const geometry = useMemo(() => {
     const g = new THREE.BufferGeometry();
     const band = new Float32Array(count);
     const angle = new Float32Array(count);
     const jitter = new Float32Array(count);
-    const pos = new Float32Array(count * 3);
     const rand = seeded(11);
     for (let i = 0; i < count; i++) {
       band[i] = i % 8;
       angle[i] = rand() * Math.PI * 2;
-      jitter[i] = rand() * 2 - 1;
+      jitter[i] = (rand() + rand() - 1) * 1.2;
     }
-    g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(count * 3), 3));
     g.setAttribute("aBand", new THREE.BufferAttribute(band, 1));
     g.setAttribute("aAngle", new THREE.BufferAttribute(angle, 1));
     g.setAttribute("aJitter", new THREE.BufferAttribute(jitter, 1));
-    g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 10);
+    g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 4);
     return g;
   }, [count]);
   const uniforms = useMemo(
-    () => ({ uTime: { value: 0 }, uBands: { value: new Array(8).fill(0) }, uSpread: { value: 1 }, uPixel: { value: pixel } }),
+    () => ({
+      uTime: { value: 0 },
+      uBands: { value: new Array(8).fill(0) },
+      uRadius: { value: RADIUS },
+      uSpread: { value: 1 },
+      uPixel: { value: pixel },
+    }),
     [pixel],
   );
-  useFrame((state) => {
-    if (!mat.current) return;
-    const u = mat.current.uniforms;
-    u.uTime.value = state.clock.elapsedTime;
-    for (let b = 0; b < 8; b++) u.uBands.value[b] = scene.bands[b] * (1 + scene.level * 0.8);
-  });
   return (
-    <points name="spectrum" geometry={geometry} rotation={[0.42, 0, -0.12]}>
+    <points name="halo" geometry={geometry}>
       <shaderMaterial
-        ref={mat}
-        vertexShader={particlesVertex}
-        fragmentShader={particlesFragment}
+        vertexShader={haloVertex}
+        fragmentShader={haloFragment}
         uniforms={uniforms}
         transparent
         depthWrite={false}
         blending={THREE.AdditiveBlending}
       />
     </points>
+  );
+}
+
+function Ring({ mobile, reduce }: { mobile: boolean; reduce: boolean }) {
+  const core = useRingUniforms();
+  const glow = useRingUniforms({ uStrength: { value: mobile ? 0.36 : 0.16 } });
+  const orbitA = useRef<THREE.Mesh>(null);
+  const orbitB = useRef<THREE.Mesh>(null);
+  const spin = useRef<THREE.Group>(null);
+  const tint = useRef(0);
+
+  useFrame((state, dt) => {
+    const t = reduce ? 0 : state.clock.elapsedTime;
+    const pose = POSES[scene.page] ?? POSES.prologue;
+    tint.current += (pose.tint - tint.current) * (1 - Math.exp(-dt * 1.2));
+    for (const u of [core, glow]) {
+      u.uTime.value = t;
+      u.uLevel.value = scene.level;
+      u.uTint.value = tint.current;
+      const bands = u.uBands.value as number[];
+      for (let b = 0; b < 8; b++) bands[b] = scene.bands[b] * (1 + scene.level);
+    }
+    const halo = state.scene.getObjectByName("halo") as THREE.Points | undefined;
+    const hm = halo?.material as THREE.ShaderMaterial | undefined;
+    if (hm) {
+      hm.uniforms.uTime.value = t;
+      for (let b = 0; b < 8; b++) hm.uniforms.uBands.value[b] = scene.bands[b] * (1 + scene.level * 0.8);
+    }
+    if (reduce) return;
+    if (spin.current) spin.current.rotation.z += dt * 0.05;
+    if (orbitA.current) {
+      orbitA.current.rotation.x += dt * 0.11;
+      orbitA.current.rotation.y += dt * 0.07;
+    }
+    if (orbitB.current) {
+      orbitB.current.rotation.y -= dt * 0.09;
+      orbitB.current.rotation.z += dt * 0.05;
+    }
+  });
+
+  const tubular = mobile ? 320 : 640;
+  return (
+    <group>
+      <group ref={spin}>
+        <mesh>
+          <torusGeometry args={[RADIUS, 0.028, 20, tubular]} />
+          <shaderMaterial vertexShader={ringVertex} fragmentShader={ringFragment} uniforms={core} />
+        </mesh>
+        <mesh>
+          <torusGeometry args={[RADIUS, 0.2, 24, tubular]} />
+          <shaderMaterial
+            vertexShader={ringVertex}
+            fragmentShader={glowFragment}
+            uniforms={glow}
+            transparent
+            depthWrite={false}
+            blending={THREE.AdditiveBlending}
+          />
+        </mesh>
+        <Halo count={mobile ? 2200 : 5200} pixel={Math.min(pixelRatio(), 2)} />
+      </group>
+      <mesh ref={orbitA} rotation={[0.9, 0.2, 0]}>
+        <torusGeometry args={[RADIUS * 1.22, 0.0045, 6, 256]} />
+        <meshBasicMaterial color="#a5b4fc" transparent opacity={0.35} />
+      </mesh>
+      <mesh ref={orbitB} rotation={[-0.6, 0.8, 0]}>
+        <torusGeometry args={[RADIUS * 1.42, 0.0035, 6, 256]} />
+        <meshBasicMaterial color="#67e8f9" transparent opacity={0.22} />
+      </mesh>
+    </group>
   );
 }
 
@@ -127,92 +188,44 @@ function Dust({ count }: { count: number }) {
   );
 }
 
-function Nodes({ nodes, onSelect }: { nodes: ExploreNode[]; onSelect: (i: number) => void }) {
-  const ref = useRef<THREE.Group>(null);
-  useFrame((_, dt) => {
-    if (ref.current) ref.current.rotation.y += dt * 0.06;
-  });
-  return (
-    <group ref={ref}>
-      {nodes.map((n, i) => {
-        const a = (i / nodes.length) * Math.PI * 2;
-        const y = Math.sin(i * 1.9) * 0.7;
-        return (
-          <group key={n.id} position={[Math.cos(a) * 2.6, y, Math.sin(a) * 2.6]}>
-            <mesh>
-              <sphereGeometry args={[0.035, 12, 12]} />
-              <meshBasicMaterial color="#c7f6ff" />
-            </mesh>
-            <Html center zIndexRange={[70, 60]}>
-              <button
-                onClick={() => onSelect(i)}
-                onMouseEnter={() => (scene.boost = Math.min(1.5, scene.boost + 0.4))}
-                className="pointer-events-auto whitespace-nowrap rounded-full border border-white/15 bg-black/40 px-4 py-2 text-sm text-paper backdrop-blur-md transition-colors hover:border-signal hover:text-signal"
-                style={{ transform: "translateY(-26px)" }}
-              >
-                <span className="mr-2 font-mono text-[10px] text-muted">{String(i + 1).padStart(2, "0")}</span>
-                {n.label}
-              </button>
-            </Html>
-          </group>
-        );
-      })}
-    </group>
-  );
-}
-
-function Rig({ explore, reduce }: { explore: boolean; reduce: boolean }) {
+function Rig({ reduce }: { reduce: boolean }) {
   const group = useRef<THREE.Group>(null);
-  const spectrumScale = useRef(1);
-  const { size, scene: three } = useThree();
-  const tint = useRef(0);
+  const warp = useRef(0);
+  const { size } = useThree();
+  const mobile = size.width < 768;
 
   useFrame((state, dt) => {
-    const t = reduce ? 0 : state.clock.elapsedTime;
-    updateSignal(t);
+    updateSignal(reduce ? 0 : state.clock.elapsedTime);
     const g = group.current;
     if (!g) return;
 
-    const mobile = size.width < 768;
-    const base = explore
-      ? { x: 0, y: 0, z: 0, s: 1, spread: 1.05, tint: 0.5 }
-      : TARGETS[scene.section];
-    const x = mobile ? 0 : base.x;
-    const y = mobile && !explore ? MOBILE_Y[scene.section] : base.y;
-    const s = (mobile ? 0.72 : 1) * base.s * (1 + scene.level * 0.06);
-    const k = 1 - Math.exp(-dt * 2.2);
+    const pose = POSES[scene.page] ?? POSES.prologue;
+    const k = 1 - Math.exp(-dt * 2.4);
+    warp.current += (scene.warp - warp.current) * (1 - Math.exp(-dt * (scene.warp > warp.current ? 3.2 : 2)));
+    const w = reduce ? 0 : warp.current;
+
+    const x = mobile ? 0 : pose.x;
+    const y = mobile ? pose.my : pose.y;
+    const z = pose.z - scene.depth * 3.2 + w * 3.5;
+    const s = (mobile ? 0.62 : 1) * pose.s * (1 + scene.level * 0.05) * (1 + w * w * 4);
 
     g.position.x += (x - g.position.x) * k;
     g.position.y += (y - g.position.y) * k;
-    const recede = mobile && !explore && scene.section !== "top" && scene.section !== "contact";
-    const z = recede ? -9 : base.z;
     g.position.z += (z - g.position.z) * k;
-    const sc = g.scale.x + (s - g.scale.x) * k;
-    g.scale.setScalar(sc);
-    if (!reduce) g.rotation.y += dt * 0.12;
+    g.scale.setScalar(g.scale.x + (s - g.scale.x) * k);
+    g.rotation.x += (pose.rx + scene.pointer.y * 0.15 - g.rotation.x) * k;
+    g.rotation.y += (pose.ry + scene.pointer.x * 0.25 - g.rotation.y) * k;
 
-    spectrumScale.current += (base.spread - spectrumScale.current) * k;
-    tint.current += (base.tint - tint.current) * k * 0.5;
-
-    const spectrum = three.getObjectByName("spectrum") as THREE.Points | undefined;
-    const sm = spectrum?.material as THREE.ShaderMaterial | undefined;
-    if (sm) sm.uniforms.uSpread.value = spectrumScale.current;
-    const orb = three.getObjectByName("orb") as THREE.Mesh | undefined;
-    const om = orb?.material as THREE.ShaderMaterial | undefined;
-    if (om) om.uniforms.uTint.value = tint.current;
-
-    const camera = state.camera;
-    const camZ = explore ? (mobile ? 7.2 : 5.4) : mobile ? 7.4 : 6.5;
-    camera.position.x += (scene.pointer.x * 0.45 - camera.position.x) * k;
-    camera.position.y += (scene.pointer.y * 0.3 + (explore ? 1.1 : 0) - camera.position.y) * k;
-    camera.position.z += (camZ - camera.position.z) * k;
-    camera.lookAt(explore ? 0 : g.position.x * 0.25, 0, 0);
+    const cam = state.camera;
+    cam.position.x += (scene.pointer.x * 0.4 - cam.position.x) * k;
+    cam.position.y += (scene.pointer.y * 0.25 - cam.position.y) * k;
+    cam.position.z += ((mobile ? 7.6 : 6.5) - cam.position.z) * k;
+    cam.lookAt(0, 0, 0);
   });
 
   return (
     <group ref={group}>
-      <Orb detail={size.width < 768 ? 32 : 80} />
-      <Spectrum count={size.width < 768 ? 2400 : 6400} pixel={Math.min(pixelRatio(), 2)} />
+      <Ring mobile={mobile} reduce={reduce} />
     </group>
   );
 }
@@ -221,33 +234,21 @@ function pixelRatio() {
   return typeof window === "undefined" ? 1 : window.devicePixelRatio || 1;
 }
 
-export default function Scene({
-  explore,
-  nodes,
-  onSelect,
-  reduce,
-}: {
-  explore: boolean;
-  nodes: ExploreNode[];
-  onSelect: (i: number) => void;
-  reduce: boolean;
-}) {
+export default function Scene({ reduce }: { reduce: boolean }) {
   const mobile = typeof window !== "undefined" && window.innerWidth < 768;
   return (
     <Canvas
       dpr={[1, mobile ? 1.5 : 1.75]}
       camera={{ position: [0, 0, 6.5], fov: 40, near: 0.1, far: 60 }}
-      gl={{ antialias: false, powerPreference: "high-performance", alpha: false }}
-      frameloop={reduce ? "demand" : "always"}
+      gl={{ antialias: !mobile, powerPreference: "high-performance", alpha: false }}
     >
       <color attach="background" args={["#05060a"]} />
       <fog attach="fog" args={["#05060a", 8, 26]} />
       <Dust count={mobile ? 500 : 1200} />
-      <Rig explore={explore} reduce={reduce} />
-      {explore && <Nodes nodes={nodes} onSelect={onSelect} />}
+      <Rig reduce={reduce} />
       {!mobile && (
         <EffectComposer multisampling={0}>
-          <Bloom mipmapBlur intensity={0.85} luminanceThreshold={0.18} luminanceSmoothing={0.35} radius={0.75} />
+          <Bloom mipmapBlur intensity={0.75} luminanceThreshold={0.28} luminanceSmoothing={0.3} radius={0.7} />
         </EffectComposer>
       )}
     </Canvas>

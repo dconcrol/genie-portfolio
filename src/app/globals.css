@@ -36,6 +36,15 @@ html[data-intro="seen"] .intro-loader {
   display: none;
 }
 
+/* Chapter transition: the page fades out while the ring flies past the camera. */
+#page {
+  transition: opacity 0.45s ease, transform 0.55s var(--ease-in-out-quart);
+}
+html[data-leaving] #page {
+  opacity: 0;
+  transform: translateY(-24px) scale(0.985);
+}
+
 html.lenis,
 html.lenis body {
   height: auto;
