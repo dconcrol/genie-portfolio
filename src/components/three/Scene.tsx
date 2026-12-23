@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Html } from "@react-three/drei";
@@ -6,13 +6,13 @@ import { Bloom, EffectComposer } from "@react-three/postprocessing";
 import { useMemo, useRef } from "react";
 import * as THREE from "three";
 import { scene, updateSignal, type SceneSection } from "@/lib/signal";
-import { orbFragment, orbVertex, particlesFragment, particlesVertex } from "./shaders";
+import { edgeFragment, edgeVertex, nodeFragment, nodeVertex } from "./shaders";
 
 type Target = { x: number; y: number; z: number; s: number; spread: number; tint: number };
 
-/** Where the orb sits for each kind of page on wide screens. */
+/** Where the network sits for each kind of page on wide screens. */
 const TARGETS: Record<SceneSection, Target> = {
-  top: { x: 2.1, y: 0.35, z: 0, s: 1, spread: 1, tint: 0 },
+  top: { x: 2.5, y: 0.3, z: 0, s: 1, spread: 1, tint: 0 },
   project: { x: 5.6, y: 3, z: -4, s: 1, spread: 1.2, tint: 0.35 },
   notes: { x: 5.6, y: -3, z: -4, s: 1, spread: 1.55, tint: 0.55 },
   career: { x: 5.6, y: 3, z: -4, s: 0.9, spread: 0.85, tint: 0.2 },
@@ -21,7 +21,7 @@ const TARGETS: Record<SceneSection, Target> = {
   contact: { x: 0, y: -2.9, z: -1, s: 1.2, spread: 1.15, tint: 0.9 },
 };
 
-/** Mobile keeps the orb centred: above the copy on the prologue, a distant glow elsewhere. */
+/** Mobile keeps the network centred: above the copy on the prologue, a distant glow elsewhere. */
 const MOBILE_Y: Record<SceneSection, number> = {
   top: 1.45, project: 0, notes: 0, career: 0, research: 0, education: 0, contact: -2.6,
 };
@@ -39,68 +39,151 @@ function seeded(seed: number) {
   };
 }
 
-function Orb({ detail }: { detail: number }) {
-  const mat = useRef<THREE.ShaderMaterial>(null);
-  const uniforms = useMemo(() => ({ uTime: { value: 0 }, uLevel: { value: 0 }, uTint: { value: 0 } }), []);
-  useFrame((state) => {
-    if (!mat.current) return;
-    mat.current.uniforms.uTime.value = state.clock.elapsedTime;
-    mat.current.uniforms.uLevel.value = scene.level;
+/** Layer sizes of the network: a small input, wider hidden layers, a small output. */
+const LAYERS = [5, 8, 10, 10, 8, 4];
+const WIDTH = 4.4;
+
+function buildNetwork() {
+  const rand = seeded(7);
+  const L = LAYERS.length;
+  const nodes: { p: [number, number, number]; layer: number; i: number }[][] = [];
+  LAYERS.forEach((n, l) => {
+    const lf = l / (L - 1);
+    const radius = 0.5 + 0.8 * Math.sin(Math.PI * (0.12 + lf * 0.76));
+    const row: (typeof nodes)[number] = [];
+    for (let i = 0; i < n; i++) {
+      const r = radius * Math.sqrt((i + 0.5) / n) * (0.9 + rand() * 0.2);
+      const th = i * 2.399 + l * 0.9;
+      row.push({ p: [(lf - 0.5) * WIDTH, Math.cos(th) * r, Math.sin(th) * r], layer: lf, i });
+    }
+    nodes.push(row);
   });
-  return (
-    <mesh name="orb" rotation={[0.3, 0, 0]}>
-      <icosahedronGeometry args={[1, detail]} />
-      <shaderMaterial ref={mat} vertexShader={orbVertex} fragmentShader={orbFragment} uniforms={uniforms} />
-    </mesh>
-  );
+
+  const nodeCount = LAYERS.reduce((a, b) => a + b, 0);
+  const nPos = new Float32Array(nodeCount * 3);
+  const nLayer = new Float32Array(nodeCount);
+  const nSeed = new Float32Array(nodeCount);
+  const nBand = new Float32Array(nodeCount);
+  let k = 0;
+  nodes.flat().forEach((n) => {
+    nPos.set(n.p, k * 3);
+    nLayer[k] = n.layer;
+    nSeed[k] = rand();
+    nBand[k] = n.i % 8;
+    k++;
+  });
+
+  const edges: { a: (typeof nodes)[number][number]; b: (typeof nodes)[number][number] }[] = [];
+  for (let l = 0; l < L - 1; l++) {
+    nodes[l].forEach((a) => {
+      // Connect to the nearest nodes in the next layer so the structure reads as layers, not noise.
+      const next = nodes[l + 1];
+      const dist = (n: (typeof next)[number]) => Math.hypot(n.p[1] - a.p[1], n.p[2] - a.p[2]);
+      const targets = new Set<number>(
+        next
+          .map((n, idx) => ({ idx, d: dist(n) + rand() * 0.25 }))
+          .sort((u, v) => u.d - v.d)
+          .slice(0, Math.min(3, next.length))
+          .map((e) => e.idx),
+      );
+      targets.forEach((t) => edges.push({ a, b: nodes[l + 1][t] }));
+    });
+  }
+  const ePos = new Float32Array(edges.length * 6);
+  const eT = new Float32Array(edges.length * 2);
+  const ePhase = new Float32Array(edges.length * 2);
+  const eSpan = new Float32Array(edges.length * 4);
+  const eBand = new Float32Array(edges.length * 2);
+  edges.forEach((e, j) => {
+    ePos.set(e.a.p, j * 6);
+    ePos.set(e.b.p, j * 6 + 3);
+    eT[j * 2 + 1] = 1;
+    const ph = rand();
+    const band = Math.floor(rand() * 8);
+    ePhase[j * 2] = ePhase[j * 2 + 1] = ph;
+    eBand[j * 2] = eBand[j * 2 + 1] = band;
+    eSpan.set([e.a.layer, e.b.layer, e.a.layer, e.b.layer], j * 4);
+  });
+  return { nPos, nLayer, nSeed, nBand, ePos, eT, ePhase, eSpan, eBand };
 }
 
-function Spectrum({ count, pixel }: { count: number; pixel: number }) {
-  const mat = useRef<THREE.ShaderMaterial>(null);
-  const geometry = useMemo(() => {
+/** Mutable values the rig pushes into the network every frame (kept outside React to avoid renders). */
+const drive = { tint: 0, spread: 1 };
+
+function Network({ pixel }: { pixel: number }) {
+  const net = useMemo(() => buildNetwork(), []);
+  const edgeMat = useRef<THREE.ShaderMaterial>(null);
+  const nodeMat = useRef<THREE.ShaderMaterial>(null);
+  const edgeGeo = useMemo(() => {
     const g = new THREE.BufferGeometry();
-    const band = new Float32Array(count);
-    const angle = new Float32Array(count);
-    const jitter = new Float32Array(count);
-    const pos = new Float32Array(count * 3);
-    const rand = seeded(11);
-    for (let i = 0; i < count; i++) {
-      band[i] = i % 8;
-      angle[i] = rand() * Math.PI * 2;
-      jitter[i] = rand() * 2 - 1;
-    }
-    g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-    g.setAttribute("aBand", new THREE.BufferAttribute(band, 1));
-    g.setAttribute("aAngle", new THREE.BufferAttribute(angle, 1));
-    g.setAttribute("aJitter", new THREE.BufferAttribute(jitter, 1));
+    g.setAttribute("position", new THREE.BufferAttribute(net.ePos, 3));
+    g.setAttribute("aT", new THREE.BufferAttribute(net.eT, 1));
+    g.setAttribute("aPhase", new THREE.BufferAttribute(net.ePhase, 1));
+    g.setAttribute("aSpan", new THREE.BufferAttribute(net.eSpan, 2));
+    g.setAttribute("aBand", new THREE.BufferAttribute(net.eBand, 1));
     g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 10);
     return g;
-  }, [count]);
-  const uniforms = useMemo(
-    () => ({ uTime: { value: 0 }, uBands: { value: new Array(8).fill(0) }, uSpread: { value: 1 }, uPixel: { value: pixel } }),
-    [pixel],
+  }, [net]);
+  const nodeGeo = useMemo(() => {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(net.nPos, 3));
+    g.setAttribute("aLayer", new THREE.BufferAttribute(net.nLayer, 1));
+    g.setAttribute("aSeed", new THREE.BufferAttribute(net.nSeed, 1));
+    g.setAttribute("aBand", new THREE.BufferAttribute(net.nBand, 1));
+    g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 10);
+    return g;
+  }, [net]);
+  const shared = useMemo(
+    () => ({
+      uTime: { value: 0 },
+      uLevel: { value: 0 },
+      uTint: { value: 0 },
+      uSpread: { value: 1 },
+      uBands: { value: new Array(8).fill(0) },
+    }),
+    [],
   );
+  const nodeUniforms = useMemo(() => ({ ...shared, uPixel: { value: pixel } }), [shared, pixel]);
+
   useFrame((state) => {
-    if (!mat.current) return;
-    const u = mat.current.uniforms;
-    u.uTime.value = state.clock.elapsedTime;
-    for (let b = 0; b < 8; b++) u.uBands.value[b] = scene.bands[b] * (1 + scene.level * 0.8);
+    for (const m of [edgeMat.current, nodeMat.current]) {
+      if (!m) continue;
+      const u = m.uniforms;
+      u.uTime.value = state.clock.elapsedTime;
+      u.uLevel.value = scene.level;
+      u.uTint.value = drive.tint;
+      u.uSpread.value = drive.spread;
+      for (let b = 0; b < 8; b++) u.uBands.value[b] = scene.bands[b] * (1 + scene.level * 0.8);
+    }
   });
+
   return (
-    <points name="spectrum" geometry={geometry} rotation={[0.42, 0, -0.12]}>
-      <shaderMaterial
-        ref={mat}
-        vertexShader={particlesVertex}
-        fragmentShader={particlesFragment}
-        uniforms={uniforms}
-        transparent
-        depthWrite={false}
-        blending={THREE.AdditiveBlending}
-      />
-    </points>
+    <group>
+      <lineSegments geometry={edgeGeo}>
+        <shaderMaterial
+          ref={edgeMat}
+          vertexShader={edgeVertex}
+          fragmentShader={edgeFragment}
+          uniforms={shared}
+          transparent
+          depthWrite={false}
+          blending={THREE.AdditiveBlending}
+        />
+      </lineSegments>
+      <points geometry={nodeGeo}>
+        <shaderMaterial
+          ref={nodeMat}
+          vertexShader={nodeVertex}
+          fragmentShader={nodeFragment}
+          uniforms={nodeUniforms}
+          transparent
+          depthWrite={false}
+          blending={THREE.AdditiveBlending}
+        />
+      </points>
+    </group>
   );
 }
-
 function Dust({ count }: { count: number }) {
   const ref = useRef<THREE.Points>(null);
   const positions = useMemo(() => {
@@ -163,9 +246,7 @@ function Nodes({ nodes, onSelect }: { nodes: ExploreNode[]; onSelect: (i: number
 
 function Rig({ explore, reduce }: { explore: boolean; reduce: boolean }) {
   const group = useRef<THREE.Group>(null);
-  const spectrumScale = useRef(1);
-  const { size, scene: three } = useThree();
-  const tint = useRef(0);
+  const { size } = useThree();
 
   useFrame((state, dt) => {
     const t = reduce ? 0 : state.clock.elapsedTime;
@@ -175,11 +256,11 @@ function Rig({ explore, reduce }: { explore: boolean; reduce: boolean }) {
 
     const mobile = size.width < 768;
     const base = explore
-      ? { x: 0, y: 0, z: 0, s: 1, spread: 1.05, tint: 0.5 }
+      ? { x: 0, y: 0, z: 0, s: 0.62, spread: 1, tint: 0.5 }
       : TARGETS[scene.section];
     const x = mobile ? 0 : base.x;
     const y = mobile && !explore ? MOBILE_Y[scene.section] : base.y;
-    const s = (mobile ? 0.72 : 1) * base.s * (1 + scene.level * 0.06);
+    const s = (mobile ? 0.5 : 0.88) * base.s * (1 + scene.level * 0.05);
     const k = 1 - Math.exp(-dt * 2.2);
 
     g.position.x += (x - g.position.x) * k;
@@ -189,17 +270,12 @@ function Rig({ explore, reduce }: { explore: boolean; reduce: boolean }) {
     g.position.z += (z - g.position.z) * k;
     const sc = g.scale.x + (s - g.scale.x) * k;
     g.scale.setScalar(sc);
-    if (!reduce) g.rotation.y += dt * 0.12;
+    // Sway instead of spinning so the input-to-output direction always stays readable.
+    g.rotation.y = reduce ? -0.2 : Math.sin(t * 0.14) * 0.2 - 0.18;
+    g.rotation.x = 0.12;
 
-    spectrumScale.current += (base.spread - spectrumScale.current) * k;
-    tint.current += (base.tint - tint.current) * k * 0.5;
-
-    const spectrum = three.getObjectByName("spectrum") as THREE.Points | undefined;
-    const sm = spectrum?.material as THREE.ShaderMaterial | undefined;
-    if (sm) sm.uniforms.uSpread.value = spectrumScale.current;
-    const orb = three.getObjectByName("orb") as THREE.Mesh | undefined;
-    const om = orb?.material as THREE.ShaderMaterial | undefined;
-    if (om) om.uniforms.uTint.value = tint.current;
+    drive.spread += (1 + (base.spread - 1) * 0.35 - drive.spread) * k;
+    drive.tint += (base.tint - drive.tint) * k * 0.5;
 
     const camera = state.camera;
     const camZ = explore ? (mobile ? 7.2 : 5.4) : mobile ? 7.4 : 6.5;
@@ -211,12 +287,10 @@ function Rig({ explore, reduce }: { explore: boolean; reduce: boolean }) {
 
   return (
     <group ref={group}>
-      <Orb detail={size.width < 768 ? 32 : 80} />
-      <Spectrum count={size.width < 768 ? 2400 : 6400} pixel={Math.min(pixelRatio(), 2)} />
+      <Network pixel={Math.min(pixelRatio(), 2)} />
     </group>
   );
 }
-
 function pixelRatio() {
   return typeof window === "undefined" ? 1 : window.devicePixelRatio || 1;
 }

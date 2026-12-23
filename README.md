@@ -12,9 +12,9 @@ Systems**, written for engineering directors, researchers and technical recruite
 - **05 Notes, 06 Career, 07 Research and inventions, 08 Education, 09 Contact.**
 - A progress bar, previous/next page turns, a Contents menu and the ← / → keys move through the book.
 
-**Look:** a real-time WebGL orb sits behind every page and moves to a new resting place for each chapter. Visitors
-can opt in to “talk to the orb” (the microphone is analysed locally, never recorded or sent). **Explore in 3D** turns
-the chapters into nodes orbiting the orb; `/#explore` deep-links into it.
+**Look:** a real-time WebGL neural network (layers of nodes and connections, with a forward pass sweeping through) sits behind every page and moves to a new resting place for each chapter. Visitors
+can opt in to “try it with your voice” (the microphone is analysed locally, never recorded or sent). **Explore in 3D** turns
+the chapters into nodes orbiting the network; `/#explore` deep-links into it.
 
 Palette: ink `#05060a`, paper `#edf0f7`, with a spectral cyan → violet → pink accent (`#67e8f9`, `#a78bfa`, `#f0abfc`).
 Type: Geist (display and text), Geist Mono (labels).
@@ -44,8 +44,8 @@ notes, roles, research, inventions, education and the chapter order. Edit it and
 | --- | --- |
 | Chapter order and titles | `chapters` in `profile.ts` |
 | Project diagrams | `src/components/story/Diagrams.tsx` |
-| Orb position per chapter type | `TARGETS` in `src/components/three/Scene.tsx` |
-| Orb look | `src/components/three/shaders.ts` |
+| Network position per chapter type | `TARGETS` in `src/components/three/Scene.tsx` |
+| Network look | `src/components/three/shaders.ts` |
 | Colours / fonts | `src/app/globals.css` (`@theme`) and `src/app/layout.tsx` |
 | SEO metadata | `site` in `profile.ts`, plus `src/app/layout.tsx` |
 
@@ -104,15 +104,15 @@ Two ways to keep GitHub in sync:
 - Semantic landmarks, a skip link, a modal dialog for Explore mode (Esc to close, focus returned), native `<details>` for the expandable explanations,
   ARIA states on toggles, tabs and filters, and visible focus rings. The 3D layer is decorative and hidden from
   assistive technology outside Explore mode.
-- `prefers-reduced-motion` turns off the intro, smooth scrolling and the orb animation (the scene renders on demand).
+- `prefers-reduced-motion` turns off the intro, smooth scrolling and the network animation (the scene renders on demand).
 - The 3D scene is code-split and loaded client-side. Phones get lighter geometry, fewer particles and no bloom, and
-  the orb recedes behind content so text stays readable. Diagrams are inline SVG with titles and descriptions.
+  the network recedes behind content so text stays readable. Diagrams are inline SVG with titles and descriptions.
 - The custom cursor only runs on fine pointers.
 - The site is fully static, so it can be served from any CDN. JSON-LD `Person` schema, Open Graph image, sitemap and
   robots files are generated at build time.
 
 ## Credits
 
-- The orb, particles and project diagrams are generated in code; no third-party images are used.
+- The network, particles and project diagrams are generated in code; no third-party images are used.
 - Simplex noise in the shaders is based on the Ashima Arts / Stefan Gustavson implementation (MIT licence).
 - Fonts are from Google Fonts under the SIL Open Font License.
