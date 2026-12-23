@@ -1,115 +1,103 @@
-import Link from "next/link";
-import { chapters, featured, person } from "@/content/profile";
-import { FeaturedProject } from "@/components/FeaturedProject";
-import { Marquee, Reveal, RiseText, ScrollStatement } from "@/components/Motion";
-import { Contact, Notes, SectionHeading } from "@/components/Sections";
-import { asset } from "@/lib/asset";
-import { chapterHref } from "@/lib/story";
+﻿import Link from "next/link";
+import { chapters, person, projects, showWorkstreamMetric } from "@/content/profile";
+import { chapterHref } from "@/lib/chapters";
+import { ProjectDiagram } from "@/components/story/Diagrams";
+import { MicButton } from "@/components/ui/MicButton";
+import { Reveal, SplitLines } from "@/components/ui/Reveal";
 
-export default function Home() {
+export default function Prologue() {
+  const first = projects[0];
+  const metric = showWorkstreamMetric ? first.result.metric : undefined;
+
   return (
     <>
-      <section aria-labelledby="intro-title" className="mx-auto max-w-[90rem] px-5 pb-12 pt-10 md:px-8 md:pb-10 md:pt-10">
-        <p className="eyebrow">
-          <span className="mr-2 inline-block h-2 w-2 rounded-full bg-accent align-middle" />
-          {person.availability} · {person.location}
-        </p>
-        <h1 id="intro-title" className="mega mt-4 text-[14vw] md:text-[7vw] 2xl:text-[7.5rem]">
-          <RiseText text="Chung-Cheng" onMount className="block" />
-          <RiseText text="(Chris) Chiu" onMount delay={0.12} className="block" />
-        </h1>
-        <div className="mt-7 grid gap-8 md:grid-cols-[1fr_1.8fr] md:items-end md:gap-14">
-          <Reveal y={24}>
-            <p className="text-xl font-semibold leading-snug md:text-2xl">
-              Principal AI/ML Engineer
-              <br />
-              <span className="text-accent">Foundation Models & Distributed Systems</span>
-            </p>
+      <section aria-labelledby="intro-title" className="relative px-5 pt-[44svh] md:px-10 md:pt-32">
+        <div className="max-w-3xl">
+          <p className="eyebrow">Prologue</p>
+          <h1 id="intro-title" className="display mt-5 text-[clamp(2.9rem,6.2vw,5.6rem)]">
+            <SplitLines lines={["Chung-Cheng", "(Chris) Chiu"]} onMount />
+          </h1>
+          <Reveal delay={0.25}>
+            <p className="mt-5 text-lg font-medium text-paper md:text-xl">{person.headline}</p>
+            <p className="mt-4 max-w-2xl text-lg leading-relaxed text-paper-dim">{person.intro}</p>
           </Reveal>
-          <Reveal y={24} delay={0.1}>
-            <p className="text-lg leading-relaxed text-ink-2 md:text-xl">{person.intro}</p>
-            <div className="mt-6 flex flex-wrap items-center gap-3">
-              <a href="#work" className="rounded-full bg-ink px-6 py-3 font-semibold text-paper transition-colors hover:bg-accent">
-                Explore my work ↓
-              </a>
-              <a
-                href={person.linkedin}
-                target="_blank"
-                rel="noreferrer"
-                className="rounded-full border-2 border-ink px-6 py-[10px] font-semibold transition-colors hover:border-accent hover:text-accent"
-              >
-                Connect on LinkedIn ↗<span className="sr-only"> (opens in a new tab)</span>
-              </a>
-              <a href={asset(person.resumePdf)} download className="link ml-1 font-semibold">
-                Résumé (PDF)
-              </a>
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
-      <section id="work" aria-labelledby="work-title" className="mx-auto max-w-[90rem] scroll-mt-16 px-5 pt-4 md:px-8">
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-3">
-          <h2 id="work-title" className="eyebrow text-ink">
-            Selected work · {featured.length} projects
-          </h2>
-          <p className="text-sm text-muted">The question, my contribution, the result</p>
-        </div>
-        <div className="space-y-24 md:space-y-32">
-          {featured.map((p, i) => (
-            <FeaturedProject key={p.id} project={p} index={i} />
-          ))}
-        </div>
-      </section>
-
-      <div className="mt-28 md:mt-40">
-        <Marquee items={person.focus} />
-      </div>
-
-      <ScrollStatement lead="I build the systems engineers use to" words={["Train.", "Evaluate.", "Serve."]} />
-
-      <section aria-labelledby="notes-title" className="mx-auto max-w-[90rem] px-5 md:px-8">
-        <SectionHeading eyebrow="Engineering notes" title="Two smaller problems." id="notes-title" />
-        <div className="mt-12">
-          <Notes />
-        </div>
-      </section>
-
-      <section aria-labelledby="story-title" className="mx-auto mt-28 max-w-[90rem] px-5 md:mt-40 md:px-8">
-        <SectionHeading eyebrow="The full story" title="Seven chapters, 2001 to now." id="story-title">
-          <p>
-            From a thesis on hierarchical reinforcement learning to gesture generation, speech recognition, Gemini evaluation and
-            foundation-model infrastructure. Or skip to the{" "}
-            <Link href="/career/" className="link">
-              career, research and education summary
+          <Reveal delay={0.35} className="mt-8 flex flex-wrap items-center gap-3">
+            <Link
+              href={chapterHref(first.slug)}
+              className="group inline-flex items-center gap-3 rounded-full bg-paper px-6 py-3.5 text-sm font-semibold text-ink shadow-[0_0_40px_-8px_rgba(103,232,249,0.6)] transition-transform duration-500 hover:scale-[1.03]"
+            >
+              Explore my work <span className="transition-transform group-hover:translate-x-1">→</span>
             </Link>
-            .
-          </p>
-        </SectionHeading>
-        <ol className="mt-12 border-t-2 border-ink">
-          {chapters.map((c, i) => (
-            <li key={c.slug} className="border-b border-line">
-              <Link
-                href={chapterHref(c.slug)}
-                className="group grid grid-cols-[3rem_1fr_auto] items-center gap-4 py-6 transition-[padding,color] duration-300 hover:text-accent md:grid-cols-[5rem_1fr_14rem_auto] md:py-8 md:hover:pl-4"
-              >
-                <span className="font-mono text-sm text-muted">{String(i + 1).padStart(2, "0")}</span>
-                <span className="display text-2xl md:text-5xl">{c.title}</span>
-                <span className="hidden text-right text-sm text-muted md:block">
-                  {c.place} · {c.years}
-                </span>
-                <span aria-hidden className="text-2xl transition-transform duration-300 group-hover:translate-x-2 md:text-4xl">
-                  →
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ol>
+            <a
+              href={person.linkedin}
+              target="_blank"
+              rel="noreferrer"
+              className="glass rounded-full px-6 py-3.5 text-sm font-medium transition-colors hover:!border-white/25"
+            >
+              {person.linkedinLabel} ↗<span className="sr-only"> (opens in a new tab)</span>
+            </a>
+            <MicButton compact />
+          </Reveal>
+        </div>
+
+        <Reveal delay={0.45} className="mt-12 md:mt-10">
+          <Link
+            href={chapterHref(first.slug)}
+            className="glass spotlight group grid items-center gap-6 rounded-3xl p-6 transition-colors hover:!border-white/25 md:grid-cols-12 md:gap-10 md:p-7"
+          >
+            <div className="md:col-span-5">
+              <p className="font-mono text-xs text-signal">
+                Chapter {first.number} · {first.org}
+              </p>
+              <h2 className="mt-2 text-2xl font-semibold leading-tight tracking-[-0.03em] md:text-[1.7rem]">{first.title}</h2>
+              <p className="mt-2 text-paper-dim">{first.question}</p>
+            </div>
+            <div className="md:col-span-3">
+              {metric && (
+                <>
+                  <p className="display text-spectral text-5xl">{metric.value}</p>
+                  <p className="mt-1 text-sm text-paper-dim">{metric.scope}</p>
+                </>
+              )}
+              <p className="mt-3 text-sm font-semibold text-paper transition-colors group-hover:text-signal">Read chapter {first.number} →</p>
+            </div>
+            <div className="hidden md:col-span-4 md:block" aria-hidden>
+              <div className="max-h-36 overflow-hidden opacity-90">
+                <ProjectDiagram kind={first.diagram} />
+              </div>
+            </div>
+          </Link>
+        </Reveal>
       </section>
 
-      <div className="mt-28 md:mt-40">
-        <Contact />
-      </div>
+      <section aria-labelledby="contents-title" className="px-5 pb-24 pt-28 md:px-10 md:pb-32 md:pt-40">
+        <div className="mx-auto max-w-6xl">
+          <p className="eyebrow">Contents</p>
+          <h2 id="contents-title" className="display mt-4 text-[clamp(2.4rem,5vw,4.4rem)]">
+            Nine chapters, <span className="text-spectral">read in order.</span>
+          </h2>
+          <ol className="mt-12 border-t border-line">
+            {chapters.map((c, i) => (
+              <Reveal as="li" key={c.slug} delay={i * 0.03} className="border-b border-line">
+                <Link
+                  href={chapterHref(c.slug)}
+                  className="group grid grid-cols-[2.5rem_1fr_auto] items-baseline gap-x-4 gap-y-1 py-6 transition-[padding] duration-300 md:grid-cols-[4rem_10rem_1fr_auto] md:py-7 md:hover:pl-3"
+                >
+                  <span className="font-mono text-xs text-muted">{c.number}</span>
+                  <span className="hidden text-sm text-paper-dim md:block">{c.kicker}</span>
+                  <span>
+                    <span className="block text-xl font-semibold tracking-tight transition-colors group-hover:text-signal md:text-3xl">{c.title}</span>
+                    <span className="mt-1 block text-sm text-paper-dim md:text-base">{c.summary}</span>
+                  </span>
+                  <span aria-hidden className="text-xl transition-transform duration-300 group-hover:translate-x-1.5 md:text-2xl">
+                    →
+                  </span>
+                </Link>
+              </Reveal>
+            ))}
+          </ol>
+        </div>
+      </section>
     </>
   );
 }

@@ -2,36 +2,35 @@
 import { person } from "@/content/profile";
 
 export const dynamic = "force-static";
-export const alt = `${person.fullName} — ${person.positioning}`;
+export const alt = `${person.name} — ${person.headline}`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
+
+function wavePath() {
+  let d = "";
+  for (let x = 0; x <= 1200; x += 4) {
+    const u = x / 1200;
+    const env = Math.sin(Math.PI * u) ** 2 * (0.35 + 0.65 * Math.abs(Math.sin(u * 9)));
+    const y = 520 + Math.sin(u * 140) * 46 * env + Math.sin(u * 37) * 10 * env;
+    d += `${x === 0 ? "M" : "L"}${x} ${y.toFixed(1)} `;
+  }
+  return d;
+}
 
 export default function Image() {
   return new ImageResponse(
     (
-      <div
-        style={{
-          width: "100%",
-          height: "100%",
-          display: "flex",
-          flexDirection: "column",
-          justifyContent: "space-between",
-          background: "#ffffff",
-          color: "#0a0a0a",
-          padding: 72,
-        }}
-      >
-        <div style={{ display: "flex", alignItems: "center", fontSize: 24, letterSpacing: 3, color: "#6b6b6b", textTransform: "uppercase" }}>
-          <div style={{ width: 16, height: 16, borderRadius: 8, background: "#2b3bff", marginRight: 16 }} />
-          Apple · Google DeepMind · Google
+      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: "radial-gradient(circle at 80% 30%, #2a1f4d 0%, #0b0d18 45%, #05060a 75%)", color: "#edf0f7", padding: 72, position: "relative" }}>
+        <div style={{ display: "flex", fontSize: 22, letterSpacing: 4, color: "#a3abbd", textTransform: "uppercase" }}>
+          Apple · Google DeepMind · Google Brain
         </div>
-        <div style={{ display: "flex", flexDirection: "column" }}>
-          <div style={{ display: "flex", fontSize: 150, letterSpacing: -9, fontWeight: 800, lineHeight: 0.9 }}>Chung-Cheng</div>
-          <div style={{ display: "flex", fontSize: 150, letterSpacing: -9, fontWeight: 800, lineHeight: 0.95 }}>(Chris) Chiu</div>
+        <div style={{ display: "flex", fontSize: 140, marginTop: 40, letterSpacing: -6, fontWeight: 600 }}>
+          Chris <span style={{ color: "#a78bfa", marginLeft: 28 }}>Chiu</span>
         </div>
-        <div style={{ display: "flex", fontSize: 34, fontWeight: 600 }}>
-          Principal AI/ML Engineer ·<span style={{ color: "#2b3bff", marginLeft: 12 }}>Foundation Models & Distributed Systems</span>
-        </div>
+        <div style={{ display: "flex", fontSize: 40, marginTop: 8 }}>Foundation Models & Distributed Systems</div>
+        <svg width="1200" height="630" viewBox="0 0 1200 630" style={{ position: "absolute", left: 0, top: 0 }}>
+          <path d={wavePath()} fill="none" stroke="#67e8f9" strokeWidth="3" />
+        </svg>
       </div>
     ),
     size,

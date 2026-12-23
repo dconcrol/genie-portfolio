@@ -9,61 +9,59 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  title: { default: site.title, template: `%s · ${person.fullName}` },
+  title: site.title,
   description: site.description,
-  applicationName: `${person.fullName} — Portfolio`,
-  authors: [{ name: person.fullName, url: person.linkedin }],
-  keywords: [
-    "Chung-Cheng Chiu",
-    "Chris Chiu",
-    "Principal AI/ML Engineer",
-    "Foundation models",
-    "Distributed systems",
-    "Model evaluation",
-    "JAX",
-    "Speech synthesis",
-    "Apple",
-    "Google DeepMind",
-    "Google Brain",
-  ],
+  applicationName: `${person.name} — Portfolio`,
+  authors: [{ name: person.name, url: person.linkedin }],
+  keywords: ["Chung-Cheng Chiu", "Chris Chiu", "Principal AI/ML Engineer", "Foundation models", "Distributed systems", "ML evaluation", "JAX", "AXLearn", "Gemini", "Speech synthesis"],
+  alternates: { canonical: "/" },
   openGraph: {
     type: "profile",
     title: site.title,
     description: site.description,
     url: site.url,
-    siteName: person.fullName,
+    siteName: person.name,
   },
   twitter: { card: "summary_large_image", title: site.title, description: site.description },
   robots: { index: true, follow: true },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#ffffff",
-  colorScheme: "light",
+  themeColor: "#05060a",
+  colorScheme: "dark",
 };
+
+const introScript = `try{if(sessionStorage.getItem("cc-intro-seen")||matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.dataset.intro="seen"}catch(e){}`;
 
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
-  name: person.fullName,
-  alternateName: person.name,
-  jobTitle: person.role,
-  address: { "@type": "PostalAddress", addressLocality: "Palo Alto", addressRegion: "CA", addressCountry: "US" },
+  name: person.name,
+  alternateName: person.shortName,
+  jobTitle: "Principal AI/ML Engineer",
   sameAs: [person.linkedin],
   alumniOf: [
     { "@type": "CollegeOrUniversity", name: "University of Southern California" },
     { "@type": "CollegeOrUniversity", name: "National Tsing Hua University" },
     { "@type": "CollegeOrUniversity", name: "National Cheng Kung University" },
   ],
-  knowsAbout: person.focus,
+  knowsAbout: ["Foundation models", "Distributed systems", "Evaluation", "Speech synthesis"],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${geist.variable} ${geistMono.variable}`}>
-      <body className="bg-paper text-ink antialiased">
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${geist.variable} ${geistMono.variable} antialiased`}
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: introScript }} />
+      </head>
+      <body className="bg-ink text-paper">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
         <Shell>{children}</Shell>
+        <div className="noise" aria-hidden />
       </body>
     </html>
   );

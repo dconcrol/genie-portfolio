@@ -6,7 +6,6 @@ export const dynamic = "force-static";
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: `${site.url}/`, changeFrequency: "monthly", priority: 1 },
-    ...chapters.map((c) => ({ url: `${site.url}/chapter/${c.slug}/`, changeFrequency: "monthly" as const, priority: 0.8 })),
-    { url: `${site.url}/career/`, changeFrequency: "monthly", priority: 0.9 },
+    ...chapters.map((c) => ({ url: `${site.url}/chapters/${c.slug}/`, changeFrequency: "monthly" as const, priority: 0.8 })),
   ];
 }
